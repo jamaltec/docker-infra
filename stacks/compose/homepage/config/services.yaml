@@ -19,6 +19,12 @@
           key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
           enableBlocks: true
           enableNowPlaying: true
+    - MaraToma:
+        icon: mdi-popcorn
+        href: http://{{HOMEPAGE_VAR_SERVER_IP}}:8765
+        description: Diário de animes
+        server: jamalserver
+        container: maratoma
     - Seerr:
         icon: jellyseerr.png
         href: http://{{HOMEPAGE_VAR_SERVER_IP}}:5055

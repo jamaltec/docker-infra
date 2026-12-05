@@ -94,6 +94,7 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | qBittorrent | 8080 (6881 tcp/udp) | `http://qbittorrent:8080` | Downloads, sem VPN por enquanto | `volumes/qbittorrent` |
 | Homepage | 3000 | | Painel; **deploy pendente** | config neste repositório |
 | Komodo | 9120 | | Deploy das stacks | `volumes/komodo` |
+| MaraToma | 8765 | | Diário de animes (imagem feita do GitHub `jamaltec/MaraToma`) | `volumes/maratoma/data` |
 
 Pastas raiz: Radarr `/media/filmes`; Sonarr `/media/series` e `/media/animes`; qBittorrent salva em `/media/downloads`.
 Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
@@ -135,6 +136,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 15/11/2026 | Stacks de Sonarr, Radarr, Seerr, qBittorrent e Prowlarr; rede `media` |
 | 16/11/2026 | Stack do Homepage |
 | 17/11/2026 | Telinha de 8,8" instalada; suspensão causada pela tela na USB; suspensão bloqueada |
+| 05/12/2026 | Stack do MaraToma (diário de animes), que sai do PC Windows e passa a rodar no servidor |
 
 ## Onde está o resto
 

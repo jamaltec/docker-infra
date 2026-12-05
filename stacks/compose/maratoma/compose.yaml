@@ -1,0 +1,29 @@
+############################
+# 🍿 MARATOMA COMPOSE 🍿 #
+############################
+
+## Diário de animes (estilo Letterboxd). Código: https://github.com/jamaltec/MaraToma
+## A imagem é construída direto do GitHub (Dockerfile na raiz do repositório).
+## Atualizar o app: no Komodo, Deploy com rebuild (ou `docker compose up -d --build`).
+##
+## Antes do primeiro deploy, crie a pasta de dados como usuário jamal:
+##   mkdir -p /srv/docker/volumes/maratoma/data
+## Banco antigo do PC: copie maratona.db para essa pasta com o container parado.
+
+services:
+  maratoma:
+    build:
+      context: https://github.com/jamaltec/MaraToma.git#main
+    image: maratoma:latest
+    container_name: maratoma
+    user: 1000:1000
+    restart: unless-stopped
+    ports:
+      - 8765:8765
+    environment:
+      ## Endereço mostrado no QR e no menu (o IP de dentro do container não serve)
+      MARATOMA_PUBLIC_URL: http://192.168.0.45:8765
+      ## Sem TZ de propósito: a imagem slim não tem os fusos; o horário vem do /etc/localtime
+    volumes:
+      - /srv/docker/volumes/maratoma/data:/data
+      - /etc/localtime:/etc/localtime:ro
