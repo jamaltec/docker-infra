@@ -1,0 +1,34 @@
+##############################
+# 🔀 TRAEFIK-KOP COMPOSE 🔀 #
+##############################
+
+## Publica as rotas dos containers deste servidor num Traefik remoto,
+## pela VPN NetBird (interface wt0). Assim o acesso de fora passa pelo
+## Traefik remoto, sem precisar de IP público em casa (CGNAT).
+##
+## Só entram containers com o label traefik.enable=true (exposedByDefault: false).
+##
+## Variáveis (NÃO vão para o git): defina no Komodo, em Environment da stack:
+##   KOP_HOSTNAME=jamalserver          nome deste servidor no Redis
+##   NETBIRD_IP=100.x.x.x              IP NetBird da máquina do Traefik/Redis
+##   KOP_REDIS_PASSWORD=[[KOP_REDIS_PASSWORD]]   senha do Redis (secret do Komodo)
+
+name: traefik-kop
+
+services:
+  traefik-kop:
+    image: ghcr.io/jittering/traefik-kop:latest
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      KOP_HOSTNAME: ${KOP_HOSTNAME:?Defina KOP_HOSTNAME}
+      REDIS_ADDR: "${NETBIRD_IP:?Defina NETBIRD_IP}:6379"
+      REDIS_PASS: ${KOP_REDIS_PASSWORD:?Defina KOP_REDIS_PASSWORD}
+      BIND_INTERFACE: wt0
+      NAMESPACE: astrum
+      REDIS_TTL: "300"
+      DOCKER_CONFIG: |
+        docker:
+          exposedByDefault: false

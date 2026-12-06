@@ -95,6 +95,7 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | Homepage | 3000 | | Painel; **deploy pendente** | config neste repositório |
 | Komodo | 9120 | | Deploy das stacks | `volumes/komodo` |
 | MaraToma | 8765 | | Diário de animes (imagem feita do GitHub `jamaltec/MaraToma`) | `volumes/maratoma/data` |
+| traefik-kop | (nenhuma; rede do host) | | Publica no Traefik remoto (via NetBird `wt0`) as rotas dos containers com `traefik.enable=true` | variáveis no Komodo |
 
 Pastas raiz: Radarr `/media/filmes`; Sonarr `/media/series` e `/media/animes`; qBittorrent salva em `/media/downloads`.
 Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
@@ -118,7 +119,9 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 
 - Domínio `midia.astrum.app.br` apontava para o Jellyfin; parou de responder depois do reboot de 14/11/2026. Origem a descobrir.
 - Há uma VPN `wt0` ligada, provavelmente o NetBird (`netbird status` para confirmar).
-- Planos: Oracle Cloud (plano grátis) como porta de entrada com túnel para casa, domínio `.com.br` próprio e proxy reverso com HTTPS. Alternativa simples: Tailscale.
+- A internet de casa está atrás de **CGNAT**: não há IP público nem IPv6 (conferido em 06/12/2026).
+- Oracle Cloud grátis descartada: no Brasil o cadastro só aceita conta "Corporate", com CNPJ.
+- Caminho atual: **traefik-kop** (stack neste repositório) publica as rotas dos containers num Traefik remoto (namespace `astrum`), pela VPN NetBird. Containers entram com labels `traefik.*` e `traefik.enable=true`.
 
 ## Outros aparelhos
 
@@ -137,6 +140,8 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 16/11/2026 | Stack do Homepage |
 | 17/11/2026 | Telinha de 8,8" instalada; suspensão causada pela tela na USB; suspensão bloqueada |
 | 05/12/2026 | Stack do MaraToma (diário de animes), que sai do PC Windows e passa a rodar no servidor |
+| 05/12/2026 | disco1 não montou porque o cabo do HD estava desligado; religado e reiniciado, pool de volta a 915 GB. HD externo (`disco3`) segue sem montar |
+| 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
 
 ## Onde está o resto
 
