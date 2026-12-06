@@ -18,6 +18,15 @@ services:
       TZ: America/Sao_Paulo
     volumes:
       - /srv/docker/volumes/prowlarr/config:/config
+    ## Acesso de fora pelo traefik-kop (Traefik remoto via NetBird)
+    labels:
+      kop.namespace: astrum
+      traefik.enable: "true"
+      traefik.http.routers.prowlarr.rule: Host(`prowlarr.jamaltec.com`)
+      traefik.http.routers.prowlarr.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.prowlarr.tls: "true"
+      traefik.http.routers.prowlarr.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-cf}
+      traefik.http.services.prowlarr.loadbalancer.server.port: "9696"
     networks:
       - media
 

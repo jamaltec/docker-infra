@@ -20,6 +20,15 @@ services:
     volumes:
       - /srv/docker/volumes/sonarr/config:/config
       - /srv/midia:/media
+    ## Acesso de fora pelo traefik-kop (Traefik remoto via NetBird)
+    labels:
+      kop.namespace: astrum
+      traefik.enable: "true"
+      traefik.http.routers.sonarr.rule: Host(`sonarr.jamaltec.com`)
+      traefik.http.routers.sonarr.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.sonarr.tls: "true"
+      traefik.http.routers.sonarr.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-cf}
+      traefik.http.services.sonarr.loadbalancer.server.port: "8989"
     networks:
       - media
 

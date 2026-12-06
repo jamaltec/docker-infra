@@ -26,6 +26,15 @@ services:
       timeout: 3s
       interval: 15s
       retries: 3
+    ## Acesso de fora pelo traefik-kop (Traefik remoto via NetBird)
+    labels:
+      kop.namespace: astrum
+      traefik.enable: "true"
+      traefik.http.routers.seerr.rule: Host(`seerr.jamaltec.com`)
+      traefik.http.routers.seerr.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.seerr.tls: "true"
+      traefik.http.routers.seerr.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-cf}
+      traefik.http.services.seerr.loadbalancer.server.port: "5055"
     networks:
       - media
 

@@ -25,6 +25,15 @@ services:
     volumes:
       - /srv/docker/volumes/qbittorrent/config:/config
       - /srv/midia:/media
+    ## Acesso de fora pelo traefik-kop (Traefik remoto via NetBird)
+    labels:
+      kop.namespace: astrum
+      traefik.enable: "true"
+      traefik.http.routers.qbittorrent.rule: Host(`qbit.jamaltec.com`)
+      traefik.http.routers.qbittorrent.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
+      traefik.http.routers.qbittorrent.tls: "true"
+      traefik.http.routers.qbittorrent.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-cf}
+      traefik.http.services.qbittorrent.loadbalancer.server.port: "8080"
     networks:
       - media
 
