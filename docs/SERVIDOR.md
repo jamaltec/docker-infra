@@ -123,7 +123,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 - Oracle Cloud grátis descartada: no Brasil o cadastro só aceita conta "Corporate", com CNPJ.
 - Caminho atual: **traefik-kop** (stack neste repositório) publica as rotas dos containers num Traefik remoto (namespace `astrum`), pela VPN NetBird. Containers entram com os labels `kop.namespace=astrum`, `traefik.enable=true` e `traefik.*`.
 - Endereços públicos (domínio `jamaltec.com` no DNS da Cloudflare; cada registro aponta para a máquina do Traefik remoto, com certresolver `cf`):
-  - Jellyfin: `https://midia.jamaltec.com`
+  - Jellyfin: `https://jamidia.jamaltec.com`
   - Seerr, Radarr, Sonarr e Prowlarr: `https://<nome>.jamaltec.com`
   - qBittorrent: `https://qbit.jamaltec.com`
 - **Ficam fora da internet de propósito** (só em casa ou pelo NetBird): Komodo (controla o Docker inteiro), Homepage e MaraToma (não têm login). Decisão do dono em 06/12/2026.

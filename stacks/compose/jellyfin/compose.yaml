@@ -16,14 +16,14 @@ services:
       - 7359:7359/udp # autodescoberta na rede local
     environment:
       TZ: America/Sao_Paulo
-      JELLYFIN_PublishedServerUrl: https://midia.jamaltec.com
+      JELLYFIN_PublishedServerUrl: https://jamidia.jamaltec.com
     ## Acesso de fora: o traefik-kop publica esta rota no Traefik remoto (via NetBird).
     ## Os nomes do entrypoint e do certresolver têm que ser os do Traefik remoto;
     ## se forem outros, defina TRAEFIK_ENTRYPOINT / TRAEFIK_CERTRESOLVER no Environment do Komodo.
     labels:
       kop.namespace: astrum
       traefik.enable: "true"
-      traefik.http.routers.jellyfin.rule: Host(`midia.jamaltec.com`)
+      traefik.http.routers.jellyfin.rule: Host(`jamidia.jamaltec.com`)
       traefik.http.routers.jellyfin.entrypoints: ${TRAEFIK_ENTRYPOINT:-websecure}
       traefik.http.routers.jellyfin.tls: "true"
       traefik.http.routers.jellyfin.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-cf}
