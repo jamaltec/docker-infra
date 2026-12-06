@@ -121,7 +121,8 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 - Há uma VPN `wt0` ligada, provavelmente o NetBird (`netbird status` para confirmar).
 - A internet de casa está atrás de **CGNAT**: não há IP público nem IPv6 (conferido em 06/12/2026).
 - Oracle Cloud grátis descartada: no Brasil o cadastro só aceita conta "Corporate", com CNPJ.
-- Caminho atual: **traefik-kop** (stack neste repositório) publica as rotas dos containers num Traefik remoto (namespace `astrum`), pela VPN NetBird. Containers entram com labels `traefik.*` e `traefik.enable=true`.
+- Caminho atual: **traefik-kop** (stack neste repositório) publica as rotas dos containers num Traefik remoto (namespace `astrum`), pela VPN NetBird. Containers entram com os labels `kop.namespace=astrum`, `traefik.enable=true` e `traefik.*`.
+- Jellyfin: `https://midia.jamaltec.com` (domínio `jamaltec.com` no DNS da Cloudflare). O registro `midia` aponta para a máquina do Traefik remoto.
 
 ## Outros aparelhos
 
