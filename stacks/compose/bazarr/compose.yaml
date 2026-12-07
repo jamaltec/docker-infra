@@ -1,0 +1,31 @@
+##########################
+# 💬 BAZARR COMPOSE 💬 #
+##########################
+
+## Baixa legendas em português (Brasil) para o que o Radarr e o Sonarr importam.
+## Mídia: pool mergerfs em /srv/midia, montado em /media (mesmo caminho do Radarr/Sonarr,
+## então não precisa de "Path Mapping" no Bazarr)
+## No Bazarr, ligar a Sonarr e Radarr pela rede "media":
+##   Sonarr: host sonarr, porta 8989 | Radarr: host radarr, porta 7878 (chaves em Settings > General)
+## Fica fora da internet de propósito (sem labels do traefik): sem login por padrão.
+
+services:
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    restart: unless-stopped
+    ports:
+      - 6767:6767
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: America/Sao_Paulo
+    volumes:
+      - /srv/docker/volumes/bazarr/config:/config
+      - /srv/midia:/media
+    networks:
+      - media
+
+networks:
+  media:
+    external: true

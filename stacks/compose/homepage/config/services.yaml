@@ -2,7 +2,7 @@
 ##   href      -> o link que abre ao tocar (IP do servidor, vem do env file)
 ##   server/container -> mostra se o container está rodando (via dockerproxy)
 ##   widget    -> números ao vivo; usa a chave de API do env file
-## Chaves: Radarr, Sonarr e Prowlarr em Settings > General > API Key
+## Chaves: Radarr, Sonarr, Prowlarr e Bazarr em Settings > General > API Key
 ##         Jellyfin em Painel > Chaves de API
 ##         Seerr em Settings > General > API Key
 
@@ -57,6 +57,16 @@
           type: sonarr
           url: http://sonarr:8989
           key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+    - Bazarr:
+        icon: bazarr.png
+        href: http://{{HOMEPAGE_VAR_SERVER_IP}}:6767
+        description: Legendas
+        server: jamalserver
+        container: bazarr
+        widget:
+          type: bazarr
+          url: http://bazarr:6767
+          key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
     - Prowlarr:
         icon: prowlarr.png
         href: http://{{HOMEPAGE_VAR_SERVER_IP}}:9696

@@ -91,6 +91,7 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | Radarr | 7878 | `http://radarr:7878` | Filmes | `volumes/radarr` |
 | Sonarr | 8989 | `http://sonarr:8989` | Séries e animes | `volumes/sonarr` |
 | Prowlarr | 9696 | `http://prowlarr:9696` | Indexadores | `volumes/prowlarr` |
+| Bazarr | 6767 | `http://bazarr:6767` | Legendas em PT-BR para filmes, séries e animes | `volumes/bazarr` |
 | qBittorrent | 8080 (6881 tcp/udp) | `http://qbittorrent:8080` | Downloads, sem VPN por enquanto | `volumes/qbittorrent` |
 | Homepage | 3000 | | Painel; **deploy pendente** | config neste repositório |
 | Komodo | 9120 | | Deploy das stacks | `volumes/komodo` |
@@ -98,6 +99,11 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | traefik-kop | (nenhuma; rede do host) | | Publica no Traefik remoto (via NetBird `wt0`) as rotas dos containers com `traefik.enable=true` | variáveis no Komodo |
 
 Pastas raiz: Radarr `/media/filmes`; Sonarr `/media/series` e `/media/animes`; qBittorrent salva em `/media/downloads`.
+
+Categorias do qBittorrent: `radarr` (filmes) e `tv-sonarr` (séries e animes). Torrent adicionado à mão sem categoria fica parado em `downloads`; com a categoria, o Radarr/Sonarr importa sozinho, desde que o filme ou a série já esteja cadastrado.
+
+Idioma (06/12/2026): Radarr e Sonarr têm os formatos `PT-BR (idioma)` (+100), `PT-BR (título)` (+100) e `Legenda PT-BR` (+30) em todos os perfis; o Radarr tem também `Dual áudio` (+25) e o idioma dos perfis em "Any" (antes "Original", que recusava versões só dubladas). Upgrades continuam desligados: arquivo existente não é trocado.
+
 Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 
 ### Fluxo de deploy
@@ -126,7 +132,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
   - Jellyfin: `https://jamidia.jamaltec.com`
   - Seerr, Radarr, Sonarr e Prowlarr: `https://<nome>.jamaltec.com`
   - qBittorrent: `https://qbit.jamaltec.com`
-- **Ficam fora da internet de propósito** (só em casa ou pelo NetBird): Komodo (controla o Docker inteiro), Homepage e MaraToma (não têm login). Decisão do dono em 06/12/2026.
+- **Ficam fora da internet de propósito** (só em casa ou pelo NetBird): Komodo (controla o Docker inteiro), Homepage, MaraToma e Bazarr (não têm login). Decisão do dono em 06/12/2026.
 
 ## Outros aparelhos
 
@@ -147,6 +153,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 05/12/2026 | Stack do MaraToma (diário de animes), que sai do PC Windows e passa a rodar no servidor |
 | 05/12/2026 | disco1 não montou porque o cabo do HD estava desligado; religado e reiniciado, pool de volta a 915 GB. HD externo (`disco3`) segue sem montar |
 | 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
+| 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
 
 ## Onde está o resto
 
