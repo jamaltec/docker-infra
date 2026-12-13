@@ -1,1 +1,5 @@
-[]
+## Atalhos só com ícone (bookmarksStyle: icons, em settings.yaml)
+- Atalhos:
+    - GitHub docker-infra:
+        - icon: github.png
+          href: https://github.com/jamaltec/docker-infra
