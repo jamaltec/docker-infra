@@ -1,7 +1,7 @@
 # JamalServer: ficha do servidor
 
 Referência única do servidor de casa: peças, discos, rede, serviços e configurações feitas.
-Atualizada em 24/11/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
+Atualizada em 13/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
 
 > Este repositório é **público**. Aqui não entram senhas, chaves de API nem tokens.
 > Eles ficam em `/srv/docker/env_files/` no servidor, fora do git.
@@ -96,7 +96,8 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | Homepage | 3000 | | Painel; **deploy pendente** | config neste repositório |
 | Komodo | 9120 | | Deploy das stacks | `volumes/komodo` |
 | MaraToma | 8765 | | Diário de animes (imagem feita do GitHub `jamaltec/MaraToma`) | `volumes/maratoma/data` |
-| traefik-kop | (nenhuma; rede do host) | | Publica no Traefik remoto (via NetBird `wt0`) as rotas dos containers com `traefik.enable=true` | variáveis no Komodo |
+| Traefik (local) | 80 e 443 | | Nomes internos com HTTPS (`https://<nome>.jamaltec.com`), certificado coringa via Cloudflare DNS-01 | `volumes/traefik/acme.json` |
+| traefik-kop | (nenhuma; rede do host) | | Publica no Traefik remoto (via NetBird `wt0`) só os labels `kop.public.traefik.*` | variáveis no Komodo |
 
 Pastas raiz: Radarr `/media/filmes`; Sonarr `/media/series` e `/media/animes`; qBittorrent salva em `/media/downloads`.
 
@@ -127,12 +128,27 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 - Há uma VPN `wt0` ligada, provavelmente o NetBird (`netbird status` para confirmar).
 - A internet de casa está atrás de **CGNAT**: não há IP público nem IPv6 (conferido em 06/12/2026).
 - Oracle Cloud grátis descartada: no Brasil o cadastro só aceita conta "Corporate", com CNPJ.
-- Caminho atual: **traefik-kop** (stack neste repositório) publica as rotas dos containers num Traefik remoto (namespace `astrum`), pela VPN NetBird. Containers entram com os labels `kop.namespace=astrum`, `traefik.enable=true` e `traefik.*`.
-- Endereços públicos (domínio `jamaltec.com` no DNS da Cloudflare; cada registro aponta para a máquina do Traefik remoto, com certresolver `cf`):
+- Caminho atual: **traefik-kop** (stack neste repositório) publica as rotas dos containers num Traefik remoto (namespace `astrum`), pela VPN NetBird. Containers entram com os labels `kop.namespace=astrum` e `kop.public.traefik.*` (o traefik-kop roda com `DOCKER_PREFIX=kop.public`; labels `traefik.*` comuns são do Traefik local).
+- **Públicos** (passam pelo Traefik remoto; labels `kop.public.traefik.*`; registro na Cloudflare apontando para a máquina do Traefik remoto, certresolver `cf`):
   - Jellyfin: `https://jamidia.jamaltec.com`
-  - Seerr, Radarr, Sonarr e Prowlarr: `https://<nome>.jamaltec.com`
-  - qBittorrent: `https://qbit.jamaltec.com`
-- **Ficam fora da internet de propósito** (só em casa ou pelo NetBird): Komodo (controla o Docker inteiro), Homepage, MaraToma e Bazarr (não têm login). Decisão do dono em 06/12/2026.
+  - Seerr: `https://seerr.jamaltec.com`
+- **Internos** (só em casa ou pelo NetBird; Traefik local no servidor; labels `traefik.*`), desde 13/12/2026:
+
+  | Nome | Serviço |
+  | --- | --- |
+  | `jellyfin.jamaltec.com` | Jellyfin direto, sem dar a volta pela internet |
+  | `radarr`, `sonarr`, `prowlarr`, `bazarr` `.jamaltec.com` | os próprios |
+  | `qbit.jamaltec.com` | qBittorrent |
+  | `painel.jamaltec.com` | Homepage |
+  | `komodo.jamaltec.com` | Komodo (rota em `stacks/compose/traefik/dynamic/komodo.yaml`) |
+  | `maratoma.jamaltec.com` | MaraToma |
+  | `traefik.jamaltec.com` | painel do Traefik local |
+
+  Como funciona: registro coringa `*.jamaltec.com` na Cloudflare apontando para `192.168.0.45` (nuvem cinza, só DNS).
+  Os registros `jamidia` e `seerr` são específicos e continuam valendo. Fora de casa, o NetBird leva `192.168.0.45` até o servidor (rede "casa" no painel do NetBird).
+  Certificado: um só, `*.jamaltec.com`, tirado pelo Traefik local com o token da Cloudflare em `/srv/docker/env_files/traefik.env`.
+- Radarr, Sonarr, Prowlarr e qBittorrent **saíram da internet** em 13/12/2026 (a chave de API do Radarr vazou num print; trocar a chave).
+- **Ficam fora da internet de propósito**: Komodo (controla o Docker inteiro), Homepage, MaraToma, Bazarr (não têm login) e, desde 13/12/2026, Radarr, Sonarr, Prowlarr e qBittorrent. Decisão do dono em 06/12/2026.
 
 ## Outros aparelhos
 
@@ -154,6 +170,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 05/12/2026 | disco1 não montou porque o cabo do HD estava desligado; religado e reiniciado, pool de volta a 915 GB. HD externo (`disco3`) segue sem montar |
 | 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
+| 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
 
 ## Onde está o resto
 

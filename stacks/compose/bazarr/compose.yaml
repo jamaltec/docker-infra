@@ -7,7 +7,8 @@
 ## então não precisa de "Path Mapping" no Bazarr)
 ## No Bazarr, ligar a Sonarr e Radarr pela rede "media":
 ##   Sonarr: host sonarr, porta 8989 | Radarr: host radarr, porta 7878 (chaves em Settings > General)
-## Fica fora da internet de propósito (sem labels do traefik): sem login por padrão.
+## Fica fora da internet de propósito (sem login por padrão).
+## Nome interno: https://bazarr.jamaltec.com (só em casa e pelo NetBird)
 
 services:
   bazarr:
@@ -23,6 +24,12 @@ services:
     volumes:
       - /srv/docker/volumes/bazarr/config:/config
       - /srv/midia:/media
+    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.bazarr.rule: Host(`bazarr.jamaltec.com`)
+      traefik.http.routers.bazarr.entrypoints: websecure
+      traefik.http.services.bazarr.loadbalancer.server.port: "6767"
     networks:
       - media
 

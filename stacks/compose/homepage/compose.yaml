@@ -3,11 +3,11 @@
 ##########################
 
 ## Painel com atalhos e estado de todos os serviços (pensado para o tablet)
-## Acesso: http://IP-DO-SERVIDOR:3000
+## Acesso: https://painel.jamaltec.com (casa e NetBird) ou http://IP-DO-SERVIDOR:3000
 ##
 ## Configuração (serviços, widgets, aparência): ./config, neste repositório
 ## Chaves de API e IP do servidor: /srv/docker/env_files/homepage.env (fora do git)
-##   HOMEPAGE_ALLOWED_HOSTS=IP-DO-SERVIDOR:3000   <- obrigatório
+##   HOMEPAGE_ALLOWED_HOSTS=IP-DO-SERVIDOR:3000,painel.jamaltec.com   <- obrigatório
 ##   HOMEPAGE_VAR_SERVER_IP=IP-DO-SERVIDOR
 ##   HOMEPAGE_VAR_JELLYFIN_KEY=...  (e as outras, ver config/services.yaml)
 
@@ -29,6 +29,12 @@ services:
     volumes:
       - /srv/docker/docker-infra/stacks/compose/homepage/config:/app/config
       - /srv/midia:/srv/midia:ro # só para mostrar o espaço livre do pool
+    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.homepage.rule: Host(`painel.jamaltec.com`)
+      traefik.http.routers.homepage.entrypoints: websecure
+      traefik.http.services.homepage.loadbalancer.server.port: "3000"
     networks:
       - media # fala com jellyfin, radarr, sonarr... pelo nome
       - homepage-docker

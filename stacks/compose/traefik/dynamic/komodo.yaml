@@ -1,0 +1,15 @@
+## Komodo não está na rede "media" (a stack dele é separada e não convém mexer),
+## então o Traefik fala com a porta 9120 do próprio servidor.
+http:
+  routers:
+    komodo:
+      rule: Host(`komodo.jamaltec.com`)
+      entryPoints:
+        - websecure
+      tls: {}
+      service: komodo
+  services:
+    komodo:
+      loadBalancer:
+        servers:
+          - url: http://host.docker.internal:9120
