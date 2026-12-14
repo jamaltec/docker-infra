@@ -6,6 +6,61 @@
 ##         Jellyfin em Painel > Chaves de API
 ##         Seerr em Settings > General > API Key
 
+- Avisos:
+    ## Estado das stacks no Komodo (rodando, paradas, com problema)
+    ## Chave e segredo: Komodo > Settings > API Keys > New
+    - Stacks:
+        icon: komodo.png
+        href: http://{{HOMEPAGE_VAR_SERVER_IP}}:9120
+        widget:
+          type: komodo
+          url: http://{{HOMEPAGE_VAR_SERVER_IP}}:9120
+          key: "{{HOMEPAGE_VAR_KOMODO_KEY}}"
+          secret: "{{HOMEPAGE_VAR_KOMODO_SECRET}}"
+          showStacks: true
+          fields: ["running", "down", "unhealthy"]
+    ## Pendências: issues abertas no GitHub (crie uma issue para cada tarefa)
+    - Pendências:
+        icon: mdi-clipboard-check-outline
+        href: https://github.com/jamaltec/docker-infra/issues
+        widget:
+          type: customapi
+          url: https://api.github.com/repos/jamaltec/docker-infra/issues?state=open
+          refreshInterval: 600000 # 10 min (a API do GitHub sem login aceita 60 consultas/hora)
+          display: dynamic-list
+          mappings:
+            name: title
+            label: number
+            limit: 5
+            target: https://github.com/jamaltec/docker-infra/issues/{number}
+    ## Avisos do próprio Radarr/Sonarr (indexador fora do ar, disco cheio, erro no download)
+    - Avisos Radarr:
+        icon: radarr.png
+        href: http://{{HOMEPAGE_VAR_SERVER_IP}}:7878/system/status
+        widget:
+          type: customapi
+          url: http://radarr:7878/api/v3/health
+          headers:
+            X-Api-Key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+          display: dynamic-list
+          mappings:
+            name: message
+            label: type
+            limit: 3
+    - Avisos Sonarr:
+        icon: sonarr.png
+        href: http://{{HOMEPAGE_VAR_SERVER_IP}}:8989/system/status
+        widget:
+          type: customapi
+          url: http://sonarr:8989/api/v3/health
+          headers:
+            X-Api-Key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+          display: dynamic-list
+          mappings:
+            name: message
+            label: type
+            limit: 3
+
 - Mídia:
     - Jellyfin:
         icon: jellyfin.png
@@ -18,13 +73,31 @@
           url: http://jellyfin:8096
           key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
           enableBlocks: true
-          enableNowPlaying: true
+          enableNowPlaying: false # sem "assistindo agora": só o catálogo
+          enableMediaControl: false
+          fields: ["movies", "series", "episodes"]
     - MaraToma:
         icon: mdi-popcorn
         href: http://{{HOMEPAGE_VAR_SERVER_IP}}:8765
-        description: Diário de animes
+        description: Toque para registrar
         server: jamalserver
         container: maratoma
+        ## Números do mês, da mesma conta da aba Estatísticas do MaraToma.
+        ## Pelo IP: o MaraToma não está na rede media.
+        widget:
+          type: customapi
+          url: http://{{HOMEPAGE_VAR_SERVER_IP}}:8765/api/stats?period=month
+          refreshInterval: 300000 # 5 min
+          mappings:
+            - field: totals.hours
+              label: Horas no mês
+              format: float
+            - field: totals.episodes
+              label: Episódios
+              format: number
+            - field: streak.current
+              label: Dias seguidos
+              format: number
     - Seerr:
         icon: jellyseerr.png
         href: http://{{HOMEPAGE_VAR_SERVER_IP}}:5055
@@ -88,13 +161,3 @@
           url: http://qbittorrent:8080
           username: "{{HOMEPAGE_VAR_QBIT_USER}}"
           password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
-
-- Infraestrutura:
-    - Komodo:
-        icon: komodo.png
-        href: http://{{HOMEPAGE_VAR_SERVER_IP}}:9120
-        description: Deploy dos containers
-    - GitHub docker-infra:
-        icon: github.png
-        href: https://github.com/jamaltec/docker-infra
-        description: Composes e configurações

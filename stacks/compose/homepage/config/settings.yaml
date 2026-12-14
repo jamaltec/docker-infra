@@ -4,13 +4,19 @@ theme: dark
 color: slate
 headerStyle: clean
 hideVersion: true
+statusStyle: dot # bolinha verde/vermelha no canto do card
+bookmarksStyle: icons
+useEqualHeights: true
 layout:
-  Mídia:
-    style: row
-    columns: 2
-  Automação:
+  Avisos:
     style: row
     columns: 4
-  Infraestrutura:
+  Mídia:
     style: row
-    columns: 2
+    columns: 3 # Jellyfin, Seerr e MaraToma no mesmo tamanho
+  Automação:
+    style: row
+    columns: 5
+  Atalhos:
+    style: row
+    columns: 1
