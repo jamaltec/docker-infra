@@ -1,0 +1,26 @@
+##########################
+# 📈 GLANCES COMPOSE 📈 #
+##########################
+
+## Números do sistema para os gráficos da Homepage: CPU, memória, temperatura,
+## rede e espaço de cada HD. Ninguém precisa abrir a tela dele.
+## Roda na rede do servidor (network_mode: host) para medir a placa de rede de verdade.
+## A Homepage lê em http://IP-DO-SERVIDOR:61208 (só na rede de casa; a porta não vai para a internet).
+##
+## Versão fixa (4.x) porque o widget da Homepage precisa saber a versão (version: 4 em services.yaml).
+
+services:
+  glances:
+    image: nicolargo/glances:4.5.10-full
+    container_name: glances
+    restart: unless-stopped
+    network_mode: host
+    pid: host # vê os processos do servidor, não só os do container
+    environment:
+      TZ: America/Sao_Paulo
+      GLANCES_OPT: -w --disable-webui # só a API, sem a tela web
+    volumes:
+      - /etc/os-release:/etc/os-release:ro
+      ## Discos, só leitura, no mesmo caminho do servidor (rslave: segue montagens que voltam depois)
+      - /srv/midia:/srv/midia:ro,rslave
+      - /mnt:/mnt:ro,rslave

@@ -3,7 +3,7 @@
 Tempo total: **cerca de 45 minutos**. Faça na ordem. Cada passo diz como conferir.
 
 Resultado: `https://radarr.jamaltec.com`, `https://painel.jamaltec.com` e os outros
-(lista em `SERVIDOR.md`, seção "Acesso externo") abrem com cadeado verde, em casa e pelo NetBird.
+(lista em `SERVIDOR.md`, seção "Acesso externo") abrem com cadeado verde, em casa e pelo Tailscale.
 Jellyfin (`jamidia`) e Seerr continuam públicos.
 
 ## 1. Token da Cloudflare (5 min)
@@ -57,19 +57,23 @@ cd /srv/docker/docker-infra && git pull
 4. Deploy de **radarr**, **sonarr**, **prowlarr**, **qbittorrent**, **bazarr**, **homepage** e **maratoma**.
 
 Conferir em casa: `https://traefik.jamaltec.com` abre o painel do Traefik com cadeado. Depois `https://radarr.jamaltec.com`.
-Conferir pelo 4G (sem NetBird): `https://radarr.jamaltec.com` **não** abre. É o esperado.
+Conferir pelo 4G (com o Tailscale desligado): `https://radarr.jamaltec.com` **não** abre. É o esperado.
 
-## 5. NetBird: nomes funcionando fora de casa (5 min)
+## 5. Tailscale: nomes funcionando fora de casa (5 min)
 
-No painel do NetBird (app.netbird.io):
+O NetBird continua só para o Traefik remoto (Jellyfin e Seerr públicos). Para você, fora de casa, vale o Tailscale.
 
-1. **Networks** > **Add Network**, nome `casa`.
-2. **Add Resource**: endereço `192.168.0.45/32`.
-3. **Add Routing Peer**: escolha o JamalServer.
-4. Na política de acesso, libere o grupo dos seus aparelhos (por exemplo `All`).
+1. No servidor (SSH), avise o Tailscale que ele leva até o endereço de casa do servidor:
+   ```bash
+   sudo tailscale set --advertise-routes=192.168.0.45/32
+   ```
+   Pode aparecer um aviso sobre "IP forwarding": ignore. Como o endereço é o do próprio servidor, não precisa.
+2. No painel do Tailscale (login.tailscale.com) > **Machines** > JamalServer > **...** > **Edit route settings** >
+   marque `192.168.0.45/32` > **Save**.
+3. No celular, o app do Tailscale já aceita essa rota sozinho (opção "Use Tailscale subnets" ligada).
 
-Conferir no celular, fora de casa, com o NetBird ligado: `https://radarr.jamaltec.com` abre.
-Limite: numa rede de fora que também use `192.168.0.x` (comum em roteador), pode falhar. Nesse caso use o NetBird com o IP `100.x` do servidor.
+Conferir no celular, no 4G, com o Tailscale ligado: `https://radarr.jamaltec.com` abre.
+Limite: numa rede de fora que também use `192.168.0.x` (comum em roteador), pode falhar. Nesse caso use o IP do Tailscale do servidor (`100.126.143.25`).
 
 ## 6. Trocar a chave do Radarr que vazou (5 min)
 

@@ -4,19 +4,49 @@ theme: dark
 color: slate
 headerStyle: clean
 hideVersion: true
+fullWidth: true # usa a largura toda (monitor 1920 e telinha 1920x480)
 statusStyle: dot # bolinha verde/vermelha no canto do card
 bookmarksStyle: icons
 useEqualHeights: true
+disableIndexing: true
+
+## Abas. Cada uma abre direto pelo endereço:
+##   telinha 1920x480 -> https://painel.jamaltec.com/#resumo
+##   monitor e tablet -> https://painel.jamaltec.com/#completo
+## Grupo sem "tab" (Avisos) aparece em todas as abas.
 layout:
   Avisos:
     style: row
-    columns: 4
-  Mídia:
-    style: row
-    columns: 3 # Jellyfin, Seerr e MaraToma no mesmo tamanho
-  Automação:
+    columns: 5
+  Agora:
+    tab: Resumo
     style: row
     columns: 5
+  Mídia:
+    tab: Completo
+    style: row
+    columns: 3
+  Downloads:
+    tab: Completo
+    style: row
+    columns: 4
+  Rastreadores:
+    tab: Completo
+    style: row
+    columns: 2
+  Sistema:
+    tab: Completo
+    style: row
+    columns: 4
+  Armazenamento:
+    tab: Completo
+    style: row
+    columns: 4
+  Pendências:
+    tab: Completo
+    style: row
+    columns: 1
   Atalhos:
+    tab: Completo
     style: row
     columns: 1

@@ -3,7 +3,7 @@
 ###########################
 
 ## Traefik LOCAL: dá um nome com HTTPS de verdade para cada serviço
-## (ex.: https://radarr.jamaltec.com), só dentro de casa e pelo NetBird.
+## (ex.: https://radarr.jamaltec.com), só dentro de casa e pelo Tailscale.
 ## Nenhuma porta nova no roteador: o certificado sai da Let's Encrypt pelo
 ## desafio DNS-01 na Cloudflare (o Traefik cria um registro TXT e apaga depois).
 ##

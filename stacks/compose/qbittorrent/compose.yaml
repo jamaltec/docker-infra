@@ -25,7 +25,7 @@ services:
     volumes:
       - /srv/docker/volumes/qbittorrent/config:/config
       - /srv/midia:/media
-    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
     labels:
       traefik.enable: "true"
       traefik.http.routers.qbittorrent.rule: Host(`qbit.jamaltec.com`)

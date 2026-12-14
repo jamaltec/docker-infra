@@ -18,7 +18,7 @@ services:
       TZ: America/Sao_Paulo
     volumes:
       - /srv/docker/volumes/prowlarr/config:/config
-    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
     labels:
       traefik.enable: "true"
       traefik.http.routers.prowlarr.rule: Host(`prowlarr.jamaltec.com`)

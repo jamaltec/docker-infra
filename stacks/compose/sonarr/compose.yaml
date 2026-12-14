@@ -20,7 +20,7 @@ services:
     volumes:
       - /srv/docker/volumes/sonarr/config:/config
       - /srv/midia:/media
-    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
     labels:
       traefik.enable: "true"
       traefik.http.routers.sonarr.rule: Host(`sonarr.jamaltec.com`)

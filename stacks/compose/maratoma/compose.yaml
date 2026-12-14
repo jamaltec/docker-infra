@@ -28,7 +28,7 @@ services:
     volumes:
       - /srv/docker/volumes/maratoma/data:/data
       - /etc/localtime:/etc/localtime:ro
-    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
     labels:
       traefik.enable: "true"
       traefik.http.routers.maratoma.rule: Host(`maratoma.jamaltec.com`)

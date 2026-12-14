@@ -15,3 +15,16 @@
   font-size: 0.65rem !important;
   opacity: 0.7;
 }
+
+/* Telinha 1920x480 (e qualquer tela baixa): menos espaço vazio, para caber sem rolar */
+@media (max-height: 600px) {
+  .service-description {
+    display: none !important;
+  }
+  .service-block-value {
+    font-size: 1rem !important;
+  }
+  #footer {
+    display: none !important;
+  }
+}

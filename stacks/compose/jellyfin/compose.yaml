@@ -21,7 +21,7 @@ services:
     ##   https://jamidia.jamaltec.com  público. Labels "kop.public.traefik.*": o traefik-kop
     ##     publica no Traefik remoto (via NetBird). Entrypoint e certresolver são os do remoto;
     ##     se mudarem, defina TRAEFIK_ENTRYPOINT / TRAEFIK_CERTRESOLVER no Environment do Komodo.
-    ##   https://jellyfin.jamaltec.com interno (casa e NetBird). Labels "traefik.*": Traefik local,
+    ##   https://jellyfin.jamaltec.com interno (casa e Tailscale). Labels "traefik.*": Traefik local,
     ##     direto no servidor, sem dar a volta pela internet.
     labels:
       kop.namespace: astrum

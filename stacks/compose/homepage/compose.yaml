@@ -2,8 +2,10 @@
 # 🏠 HOMEPAGE COMPOSE 🏠 #
 ##########################
 
-## Painel com atalhos e estado de todos os serviços (pensado para o tablet)
-## Acesso: https://painel.jamaltec.com (casa e NetBird) ou http://IP-DO-SERVIDOR:3000
+## Painel com atalhos, avisos e estado de todos os serviços
+## Acesso: https://painel.jamaltec.com (casa e Tailscale) ou http://IP-DO-SERVIDOR:3000
+##   Telinha 1920x480: https://painel.jamaltec.com/#resumo
+##   Monitor e tablet: https://painel.jamaltec.com/#completo
 ##
 ## Configuração (serviços, widgets, aparência): ./config, neste repositório
 ## Chaves de API e IP do servidor: /srv/docker/env_files/homepage.env (fora do git)
@@ -28,8 +30,7 @@ services:
       LOG_TARGETS: stdout # não grava logs dentro da pasta do repositório
     volumes:
       - /srv/docker/docker-infra/stacks/compose/homepage/config:/app/config
-      - /srv/midia:/srv/midia:ro # só para mostrar o espaço livre do pool
-    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
     labels:
       traefik.enable: "true"
       traefik.http.routers.homepage.rule: Host(`painel.jamaltec.com`)

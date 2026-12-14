@@ -8,7 +8,7 @@
 ## No Bazarr, ligar a Sonarr e Radarr pela rede "media":
 ##   Sonarr: host sonarr, porta 8989 | Radarr: host radarr, porta 7878 (chaves em Settings > General)
 ## Fica fora da internet de propósito (sem login por padrão).
-## Nome interno: https://bazarr.jamaltec.com (só em casa e pelo NetBird)
+## Nome interno: https://bazarr.jamaltec.com (só em casa e pelo Tailscale)
 
 services:
   bazarr:
@@ -24,7 +24,7 @@ services:
     volumes:
       - /srv/docker/volumes/bazarr/config:/config
       - /srv/midia:/media
-    ## Nome interno (só em casa e pelo NetBird), pelo Traefik local
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
     labels:
       traefik.enable: "true"
       traefik.http.routers.bazarr.rule: Host(`bazarr.jamaltec.com`)

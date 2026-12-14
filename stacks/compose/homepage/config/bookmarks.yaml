@@ -1,5 +1,26 @@
-## Atalhos só com ícone (bookmarksStyle: icons, em settings.yaml)
+## Atalhos só com ícone (bookmarksStyle: icons, em settings.yaml). Aparecem na aba Completo.
 - Atalhos:
+    - Komodo:
+        - icon: komodo.png
+          href: https://komodo.jamaltec.com
+    - Traefik:
+        - icon: traefik.png
+          href: https://traefik.jamaltec.com
+    - Uptime Kuma:
+        - icon: uptime-kuma.png
+          href: https://uptime.jamaltec.com
+    - Scrutiny:
+        - icon: scrutiny.png
+          href: https://scrutiny.jamaltec.com
+    - Tailscale:
+        - icon: tailscale.png
+          href: https://login.tailscale.com/admin/machines
+    - NetBird:
+        - icon: netbird.png
+          href: https://app.netbird.io
+    - Cloudflare:
+        - icon: cloudflare.png
+          href: https://dash.cloudflare.com
     - GitHub docker-infra:
         - icon: github.png
           href: https://github.com/jamaltec/docker-infra

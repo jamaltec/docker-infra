@@ -93,7 +93,10 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | Prowlarr | 9696 | `http://prowlarr:9696` | Indexadores | `volumes/prowlarr` |
 | Bazarr | 6767 | `http://bazarr:6767` | Legendas em PT-BR para filmes, séries e animes | `volumes/bazarr` |
 | qBittorrent | 8080 (6881 tcp/udp) | `http://qbittorrent:8080` | Downloads, sem VPN por enquanto | `volumes/qbittorrent` |
-| Homepage | 3000 | | Painel; **deploy pendente** | config neste repositório |
+| Homepage | 3000 | | Painel em abas: `#resumo` (telinha 1920×480) e `#completo` (monitor, tablet); **deploy pendente** | config neste repositório |
+| Uptime Kuma | 3001 | `http://uptime-kuma:3001` | Testa os serviços e avisa no Telegram; página de status `servidor` | `volumes/uptime-kuma` |
+| Scrutiny | (nenhuma; só pelo nome) | `http://scrutiny:8080` | Saúde (SMART) dos discos; aviso no Telegram | `volumes/scrutiny` |
+| Glances | 61208 (rede do host) | | Números do sistema para a Homepage (CPU, memória, temperatura, rede, discos) | nenhum |
 | Komodo | 9120 | | Deploy das stacks | `volumes/komodo` |
 | MaraToma | 8765 | | Diário de animes (imagem feita do GitHub `jamaltec/MaraToma`) | `volumes/maratoma/data` |
 | Traefik (local) | 80 e 443 | | Nomes internos com HTTPS (`https://<nome>.jamaltec.com`), certificado coringa via Cloudflare DNS-01 | `volumes/traefik/acme.json` |
@@ -132,7 +135,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 - **Públicos** (passam pelo Traefik remoto; labels `kop.public.traefik.*`; registro na Cloudflare apontando para a máquina do Traefik remoto, certresolver `cf`):
   - Jellyfin: `https://jamidia.jamaltec.com`
   - Seerr: `https://seerr.jamaltec.com`
-- **Internos** (só em casa ou pelo NetBird; Traefik local no servidor; labels `traefik.*`), desde 13/12/2026:
+- **Internos** (só em casa ou pelo Tailscale; Traefik local no servidor; labels `traefik.*`), passo a passo em `docs/NOMES-INTERNOS.md`:
 
   | Nome | Serviço |
   | --- | --- |
@@ -143,9 +146,11 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
   | `komodo.jamaltec.com` | Komodo (rota em `stacks/compose/traefik/dynamic/komodo.yaml`) |
   | `maratoma.jamaltec.com` | MaraToma |
   | `traefik.jamaltec.com` | painel do Traefik local |
+  | `uptime.jamaltec.com` | Uptime Kuma |
+  | `scrutiny.jamaltec.com` | Scrutiny |
 
   Como funciona: registro coringa `*.jamaltec.com` na Cloudflare apontando para `192.168.0.45` (nuvem cinza, só DNS).
-  Os registros `jamidia` e `seerr` são específicos e continuam valendo. Fora de casa, o NetBird leva `192.168.0.45` até o servidor (rede "casa" no painel do NetBird).
+  Os registros `jamidia` e `seerr` são específicos e continuam valendo. Fora de casa, o **Tailscale** leva `192.168.0.45` até o servidor (rota `192.168.0.45/32` anunciada pelo JamalServer). O NetBird fica só para o Traefik remoto. Decisão do dono em 14/12/2026.
   Certificado: um só, `*.jamaltec.com`, tirado pelo Traefik local com o token da Cloudflare em `/srv/docker/env_files/traefik.env`.
 - Radarr, Sonarr, Prowlarr e qBittorrent **saíram da internet** em 13/12/2026 (a chave de API do Radarr vazou num print; trocar a chave).
 - **Ficam fora da internet de propósito**: Komodo (controla o Docker inteiro), Homepage, MaraToma, Bazarr (não têm login) e, desde 13/12/2026, Radarr, Sonarr, Prowlarr e qBittorrent. Decisão do dono em 06/12/2026.
@@ -155,7 +160,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | Aparelho | Detalhe | Papel |
 | --- | --- | --- |
 | PC principal | Windows, nome `desktop-h7roema`, RTX 4060 Ti, HD de 2 TB | Destino de backup; nó do Tdarr para AV1 no futuro |
-| Tablet | Galaxy Tab S6 Lite | Painel fixo com o Homepage |
+| Tablet | Galaxy Tab S6 Lite | Painel de sensores do PC; Homepage (`#completo`) quando sobrar |
 
 ## Histórico
 
@@ -170,9 +175,12 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 05/12/2026 | disco1 não montou porque o cabo do HD estava desligado; religado e reiniciado, pool de volta a 915 GB. HD externo (`disco3`) segue sem montar |
 | 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
+| 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
 
 ## Onde está o resto
+
+- Passo a passo dos nomes internos: `docs/NOMES-INTERNOS.md`; da Homepage: `docs/HOMEPAGE.md`
 
 - Guia de estudos e pendências do servidor: <https://claude.ai/artifact/PKNfMPh5K12RGXGvAL5KfQ>
 - Setup físico (case da tela, fonte, tablet): <https://claude.ai/artifact/1R7LVNEXDNVssaZKg1uAsT>
