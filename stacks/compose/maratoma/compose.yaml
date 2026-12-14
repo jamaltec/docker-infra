@@ -28,3 +28,16 @@ services:
     volumes:
       - /srv/docker/volumes/maratoma/data:/data
       - /etc/localtime:/etc/localtime:ro
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.maratoma.rule: Host(`maratoma.jamaltec.com`)
+      traefik.http.routers.maratoma.entrypoints: websecure
+      traefik.http.services.maratoma.loadbalancer.server.port: "8765"
+    networks:
+      - default
+      - media # para o Traefik local alcançar
+
+networks:
+  media:
+    external: true

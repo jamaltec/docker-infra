@@ -6,7 +6,9 @@
 ## pela VPN NetBird (interface wt0). Assim o acesso de fora passa pelo
 ## Traefik remoto, sem precisar de IP público em casa (CGNAT).
 ##
-## Só entram containers com o label traefik.enable=true (exposedByDefault: false).
+## Só lê labels com o prefixo "kop.public." (DOCKER_PREFIX), por exemplo
+## kop.public.traefik.enable=true. Os labels "traefik.*" comuns são do Traefik LOCAL
+## (nomes internos) e nunca vão para a internet. Hoje: Jellyfin e Seerr.
 ##
 ## Variáveis (NÃO vão para o git): defina no Komodo, em Environment da stack:
 ##   KOP_HOSTNAME=jamalserver          nome deste servidor no Redis
@@ -28,6 +30,7 @@ services:
       REDIS_PASS: ${KOP_REDIS_PASSWORD:?Defina KOP_REDIS_PASSWORD}
       BIND_INTERFACE: wt0
       NAMESPACE: astrum
+      DOCKER_PREFIX: kop.public
       REDIS_TTL: "300"
       DOCKER_CONFIG: |
         docker:

@@ -1,0 +1,77 @@
+###########################
+# 🚦 TRAEFIK COMPOSE 🚦 #
+###########################
+
+## Traefik LOCAL: dá um nome com HTTPS de verdade para cada serviço
+## (ex.: https://radarr.jamaltec.com), só dentro de casa e pelo Tailscale.
+## Nenhuma porta nova no roteador: o certificado sai da Let's Encrypt pelo
+## desafio DNS-01 na Cloudflare (o Traefik cria um registro TXT e apaga depois).
+##
+## Não confundir com o Traefik REMOTO (o da internet), que recebe rotas do traefik-kop.
+##   Label "traefik.*"            -> este Traefik local (nome interno)
+##   Label "kop.public.traefik.*" -> Traefik remoto (nome público, via traefik-kop)
+##
+## Antes do primeiro deploy (como usuário jamal):
+##   mkdir -p /srv/docker/volumes/traefik
+##   touch /srv/docker/volumes/traefik/acme.json && chmod 600 /srv/docker/volumes/traefik/acme.json
+##   /srv/docker/env_files/traefik.env com a linha:
+##     CF_DNS_API_TOKEN=<token da Cloudflare com Zone:DNS:Edit em jamaltec.com>
+##
+## Painel do Traefik: https://traefik.jamaltec.com
+
+services:
+  traefik:
+    image: traefik:v3.8
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - 80:80 # só redireciona para 443
+      - 443:443
+    env_file:
+      - /srv/docker/env_files/traefik.env
+    environment:
+      TZ: America/Sao_Paulo
+    command:
+      - --api.dashboard=true
+      - --log.level=INFO
+      ## Entradas: 80 manda tudo para 443
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls=true
+      ## Containers: só os que têm traefik.enable=true, pela rede "media"
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.docker.network=media
+      ## Rotas que não são container da rede media (Komodo): pasta dynamic/
+      - --providers.file.directory=/dynamic
+      - --providers.file.watch=true
+      ## Certificado: Let's Encrypt via DNS da Cloudflare (mesmo nome "cf" do Traefik remoto)
+      - --certificatesresolvers.cf.acme.dnschallenge=true
+      - --certificatesresolvers.cf.acme.dnschallenge.provider=cloudflare
+      - --certificatesresolvers.cf.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
+      - --certificatesresolvers.cf.acme.storage=/acme.json
+    labels:
+      traefik.enable: "true"
+      ## Painel do próprio Traefik. Este router pede UM certificado coringa
+      ## (*.jamaltec.com) que serve para todos os nomes; assim os nomes internos
+      ## não aparecem um por um nos registros públicos de certificados.
+      traefik.http.routers.traefik.rule: Host(`traefik.jamaltec.com`)
+      traefik.http.routers.traefik.entrypoints: websecure
+      traefik.http.routers.traefik.tls.certresolver: cf
+      traefik.http.routers.traefik.tls.domains[0].main: jamaltec.com
+      traefik.http.routers.traefik.tls.domains[0].sans: "*.jamaltec.com"
+      traefik.http.routers.traefik.service: api@internal
+    extra_hosts:
+      - host.docker.internal:host-gateway # para chegar no Komodo (porta 9120 do servidor)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /srv/docker/volumes/traefik/acme.json:/acme.json
+      - /srv/docker/docker-infra/stacks/compose/traefik/dynamic:/dynamic:ro
+    networks:
+      - media
+
+networks:
+  media:
+    external: true

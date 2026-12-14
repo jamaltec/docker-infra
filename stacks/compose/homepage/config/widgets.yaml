@@ -1,11 +1,19 @@
-## Barra do topo do painel
-- resources:
-    label: Sistema
+## Barra do topo do painel (aparece em todas as abas). Números vêm do Glances.
+- glances:
+    label: JamalServer
+    url: http://{{HOMEPAGE_VAR_SERVER_IP}}:61208
+    version: 4
     cpu: true
-    memory: true
+    mem: true
+    cputemp: true
+    cpuSensorLabel: Package id
     uptime: true
-- resources:
-    label: Mídia
+- glances:
+    label: Pool de mídia
+    url: http://{{HOMEPAGE_VAR_SERVER_IP}}:61208
+    version: 4
+    cpu: false
+    mem: false
     disk: /srv/midia
 - datetime:
     text_size: xl

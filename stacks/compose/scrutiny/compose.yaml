@@ -1,0 +1,46 @@
+############################
+# 🩺 SCRUTINY COMPOSE 🩺 #
+############################
+
+## Lê a "saúde" (SMART) do SSD e dos HDs e avisa no Telegram antes de um disco morrer.
+## Importante aqui: o pool /srv/midia não tem paridade nem backup.
+## Acesso: https://scrutiny.jamaltec.com (casa e Tailscale). Sem porta no servidor:
+## a 8080 já é do qBittorrent.
+##
+## Antes do primeiro deploy (como usuário jamal):
+##   mkdir -p /srv/docker/volumes/scrutiny/config /srv/docker/volumes/scrutiny/influxdb
+##   /srv/docker/env_files/scrutiny.env com a linha (aviso no Telegram):
+##     SCRUTINY_NOTIFY_URLS=telegram://TOKEN-DO-BOT@telegram?chats=SEU-CHAT-ID
+##
+## Por que "privileged": as letras dos discos (sda, sdb...) mudam entre boots e o HD
+## externo USB nem sempre está ligado. Listar os discos um por um faria o container
+## não subir quando faltar um. O Scrutiny só lê os discos, nunca grava neles.
+## O HD externo USB pode aparecer como "desconhecido" (alguns adaptadores USB escondem o SMART).
+
+services:
+  scrutiny:
+    image: ghcr.io/analogj/scrutiny:master-omnibus
+    container_name: scrutiny
+    restart: unless-stopped
+    privileged: true
+    env_file:
+      - path: /srv/docker/env_files/scrutiny.env
+        required: false
+    environment:
+      TZ: America/Sao_Paulo
+    volumes:
+      - /run/udev:/run/udev:ro # nomes e números de série dos discos
+      - /srv/docker/volumes/scrutiny/config:/opt/scrutiny/config
+      - /srv/docker/volumes/scrutiny/influxdb:/opt/scrutiny/influxdb
+    ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.scrutiny.rule: Host(`scrutiny.jamaltec.com`)
+      traefik.http.routers.scrutiny.entrypoints: websecure
+      traefik.http.services.scrutiny.loadbalancer.server.port: "8080"
+    networks:
+      - media # Homepage e Traefik chegam em http://scrutiny:8080
+
+networks:
+  media:
+    external: true
