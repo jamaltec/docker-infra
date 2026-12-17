@@ -104,6 +104,8 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 
 Pastas raiz: Radarr `/media/filmes`; Sonarr `/media/series` e `/media/animes`; qBittorrent salva em `/media/downloads`.
 
+Ajustes de conexão do qBittorrent (17/12/2026, iguais aos do PC principal): 600 conexões no total e 150 por torrent, 40 envios no total e 8 por torrent, DHT/PeX/LSD ligados, criptografia preferida, anunciar a todos os trackers, fila desligada e 20 trackers públicos extras. Aplicados com `scripts/qbittorrent-ajustes.py` (com o container parado). A porta continua 6881 e o UPnP não se aplica (CGNAT).
+
 Categorias do qBittorrent: `radarr` (filmes) e `tv-sonarr` (séries e animes). Torrent adicionado à mão sem categoria fica parado em `downloads`; com a categoria, o Radarr/Sonarr importa sozinho, desde que o filme ou a série já esteja cadastrado.
 
 Idioma (06/12/2026): Radarr e Sonarr têm os formatos `PT-BR (idioma)` (+100), `PT-BR (título)` (+100) e `Legenda PT-BR` (+30) em todos os perfis; o Radarr tem também `Dual áudio` (+25) e o idioma dos perfis em "Any" (antes "Original", que recusava versões só dubladas). Upgrades continuam desligados: arquivo existente não é trocado.
@@ -177,6 +179,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
+| 17/12/2026 | qBittorrent do servidor recebe os ajustes de conexão do PC principal (internet ~800 Mbps) |
 
 ## Onde está o resto
 
