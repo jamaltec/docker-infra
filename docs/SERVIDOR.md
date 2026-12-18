@@ -1,7 +1,7 @@
 # JamalServer: ficha do servidor
 
 Referência única do servidor de casa: peças, discos, rede, serviços e configurações feitas.
-Atualizada em 24/11/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
+Atualizada em 18/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
 
 > Este repositório é **público**. Aqui não entram senhas, chaves de API nem tokens.
 > Eles ficam em `/srv/docker/env_files/` no servidor, fora do git.
@@ -23,16 +23,17 @@ Atualizada em 24/11/2026. Ao mudar algo no servidor, atualize esta ficha no mesm
 | Peça | Detalhe | Observação |
 | --- | --- | --- |
 | CPU | Intel Core i5-4590 (4 núcleos, Haswell) | GPU integrada Intel HD 4600 |
-| RAM | **a conferir** (`free -h`) | |
+| RAM | 20 GB | |
 | SSD | 120 GB (`sdb`) | Sistema, Docker e configurações |
 | HD 1 | 500 GB SATA (`sda`) | Pool de mídia |
 | HD 2 | 500 GB SATA (`sdc`) | Pool de mídia |
-| HD externo | WD Elements SE 1 TB, USB (`sdd`) | Fora do pool; uso a definir |
-| Fonte | **modelo e potência a conferir** (etiqueta lateral) | Possível troca |
+| HD 3 | 2 TB SATA, veio do PC principal | Pool de mídia; letra, UUID e ponto de montagem **a anotar** |
+| HD externo | WD Elements SE 1 TB, USB (`sdd`) | Fora do pool; **não monta**; tendência: disco de backup |
+| Fonte | Kickas 650 W | Nova, já trocada; está boa |
 | Tela | Barra LCD 8,8" 1920×480, HDMI | Alimentar por fonte 5 V externa, não pela USB da placa-mãe |
 
-**Sobre a GPU integrada:** a HD 4600 (Haswell) acelera H.264, mas **não decodifica HEVC 10-bit** por hardware.
-Animes em HEVC 10-bit sempre convertem pela CPU, e isso causou o erro "Tempo limite excedido" no Jellyfin.
+**Sobre a GPU integrada:** a HD 4600 (Haswell) acelera H.264, mas **não decodifica HEVC nem AV1** por hardware.
+Quando um vídeo HEVC precisa ser convertido, é a CPU que faz, e isso causou o erro "Tempo limite excedido" no Jellyfin.
 
 As letras `sda`, `sdb`... podem mudar entre boots. O que identifica cada disco é o UUID abaixo.
 
@@ -44,11 +45,13 @@ As letras `sda`, `sdb`... podem mudar entre boots. O que identifica cada disco �
 | SSD | `sdb2` | ext4 | | `134b884d-7463-4b6b-8daa-07824aa530b9` | `/` |
 | HD 1 | `sda1` | ext4 | `hdd5002` | `0abe684e-91f7-4870-8e9f-a9fd3192e51a` | `/mnt/disco1` |
 | HD 2 | `sdc1` | ext4 | `hdd5001` | `4ebd8d6a-b868-4948-8d76-6123d6677cce` | `/mnt/disco2` |
+| HD 3 (2 TB) | **a anotar** | ext4 | | **a anotar** (`lsblk -f`) | **a anotar** |
 | HD externo | `sdd1` | ext4 | `disco3` | `25372ce7-b682-43ba-9be0-0efd9aa15436` | `/mnt/disco3` |
 
 ### Pool de mídia (mergerfs)
 
-- `/srv/midia` junta `/mnt/disco1` e `/mnt/disco2` (cerca de 915 GB; 457 GB usados em 14/11/2026).
+- `/srv/midia` junta `/mnt/disco1`, `/mnt/disco2` e, desde dezembro de 2026, o HD de 2 TB (cerca de 2,7 TB no total).
+- **A anotar:** ponto de montagem e UUID do HD de 2 TB, e a linha nova do mergerfs no fstab (`cat /etc/fstab`). A versão abaixo é a antiga, só com dois discos.
 - Arquivo novo vai para o disco com mais espaço livre (`category.create=mfs`), deixando 20 GB livres em cada um (`minfreespace=20G`).
 - Se um HD morrer, perde-se só o que estava nele. **Não há paridade nem backup da mídia.**
 - Pastas: `filmes`, `series`, `animes`, `livros`, `downloads`.
@@ -138,8 +141,10 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 
 | Aparelho | Detalhe | Papel |
 | --- | --- | --- |
-| PC principal | Windows, nome `desktop-h7roema`, RTX 4060 Ti, HD de 2 TB | Destino de backup; nó do Tdarr para AV1 no futuro |
-| Tablet | Galaxy Tab S6 Lite | Painel fixo com o Homepage |
+| PC principal | Windows 11 (formatado em dezembro de 2026), nome `desktop-h7roema`, Ryzen 7 5700X, 32 GB, RTX 4060 Ti, placa-mãe MSI B550 GAMING PLUS | Nó do Tdarr no futuro (converter para HEVC, não AV1) |
+| TV | LG 60UN7310PSA: 60", 4K, HDR, 2020, webOS | Onde se assiste o Jellyfin; toca HEVC, não toca AV1 |
+| Tablet | Galaxy Tab S6 Lite 2022 (SM-P619) | Painel fixo com o Homepage; ideia de prender na frente do rack |
+| Impressora 3D | Creality K2 Standard | Cases e suportes do setup |
 
 ## Histórico
 
@@ -154,6 +159,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 05/12/2026 | disco1 não montou porque o cabo do HD estava desligado; religado e reiniciado, pool de volta a 915 GB. HD externo (`disco3`) segue sem montar |
 | 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
+| dez/2026 | Fonte trocada por uma Kickas 650 W; HD de 2 TB do PC principal entra no pool de mídia; PC principal formatado com Windows 11 |
 
 ## Onde está o resto
 
