@@ -51,7 +51,8 @@ As letras `sda`, `sdb`... podem mudar entre boots. O que identifica cada disco �
 - `/srv/midia` junta `/mnt/disco1` e `/mnt/disco2` (cerca de 915 GB; 457 GB usados em 14/11/2026).
 - Arquivo novo vai para o disco com mais espaço livre (`category.create=mfs`), deixando 20 GB livres em cada um (`minfreespace=20G`).
 - Se um HD morrer, perde-se só o que estava nele. **Não há paridade nem backup da mídia.**
-- Pastas: `filmes`, `series`, `animes`, `livros`, `downloads`.
+- Pastas: `filmes`, `series`, `animes`, `livros`, `downloads`, `star-wars`.
+- `star-wars` (19/12/2026): os 10 filmes de Star Wars, uma pasta por filme no formato `Título (Ano) [tmdbid-N]`, para virar uma biblioteca própria no Jellyfin (`/media/star-wars`). O Radarr controla V, VII, VIII, IX e Rogue One já com o caminho novo; I, II, III, IV e VI estão fora dele. Registro da mudança em `/home/jamal/star-wars-movidos-2026-12-19.json`.
 - Os containers enxergam o pool como `/media` (por exemplo, `/media/filmes`).
 
 Linhas do `/etc/fstab` (versão planejada; conferir com `cat /etc/fstab`):
@@ -175,6 +176,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 05/12/2026 | disco1 não montou porque o cabo do HD estava desligado; religado e reiniciado, pool de volta a 915 GB. HD externo (`disco3`) segue sem montar |
 | 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
+| 19/12/2026 | Filmes de Star Wars movidos de `filmes` para `/srv/midia/star-wars` com nomes corrigidos; caminhos de 5 filmes atualizados no Radarr |
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
 
