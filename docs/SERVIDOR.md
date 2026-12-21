@@ -1,7 +1,7 @@
 # JamalServer: ficha do servidor
 
 Referência única do servidor de casa: peças, discos, rede, serviços e configurações feitas.
-Atualizada em 13/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
+Atualizada em 21/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
 
 > Este repositório é **público**. Aqui não entram senhas, chaves de API nem tokens.
 > Eles ficam em `/srv/docker/env_files/` no servidor, fora do git.
@@ -108,6 +108,15 @@ Categorias do qBittorrent: `radarr` (filmes) e `tv-sonarr` (séries e animes). T
 
 Idioma (06/12/2026): Radarr e Sonarr têm os formatos `PT-BR (idioma)` (+100), `PT-BR (título)` (+100) e `Legenda PT-BR` (+30) em todos os perfis; o Radarr tem também `Dual áudio` (+25) e o idioma dos perfis em "Any" (antes "Original", que recusava versões só dubladas). Upgrades continuam desligados: arquivo existente não é trocado.
 
+Preferência por português e pelo Amigos Share Club (21/12/2026):
+
+- **Prowlarr:** indexador Amigos Share Club (ASC) com prioridade 10; os outros ficam em 25 (número menor vence, mas só no desempate).
+- **Formatos:** o Sonarr também tem `Dual áudio` (+25, expressão `\bdual\b`).
+- **Perfis `HD-1080p` (Radarr e Sonarr) e `HD - 720p/1080p` (Radarr):** HDTV, WEB e Bluray da mesma resolução formam um grupo só, para o português vencer um Bluray em inglês. No Radarr, o Remux-1080p fica fora do grupo e acima dele.
+- **"Download Propers and Repacks" em "Do Not Prefer"** no Radarr e no Sonarr, para um REPACK em inglês não passar na frente. Arquivo com defeito: procurar o REPACK pela busca interativa.
+- **Para desfazer:** valores antigos em `~/backup-arr-2026-12-21`, no servidor.
+- **Conta do ASC:** é apagada após 90 dias sem acesso ao site.
+
 Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 
 ### Fluxo de deploy
@@ -177,6 +186,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
+| 21/12/2026 | Amigos Share Club no Prowlarr; Radarr e Sonarr passam a preferir português entre WEB, Bluray e HDTV da mesma resolução; pasta da coleção "Lord of War" corrigida no Radarr |
 
 ## Onde está o resto
 
