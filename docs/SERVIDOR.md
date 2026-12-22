@@ -1,7 +1,7 @@
 # JamalServer: ficha do servidor
 
 Referência única do servidor de casa: peças, discos, rede, serviços e configurações feitas.
-Atualizada em 21/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
+Atualizada em 22/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
 
 > Este repositório é **público**. Aqui não entram senhas, chaves de API nem tokens.
 > Eles ficam em `/srv/docker/env_files/` no servidor, fora do git.
@@ -108,14 +108,14 @@ Categorias do qBittorrent: `radarr` (filmes) e `tv-sonarr` (séries e animes). T
 
 Idioma (06/12/2026): Radarr e Sonarr têm os formatos `PT-BR (idioma)` (+100), `PT-BR (título)` (+100) e `Legenda PT-BR` (+30) em todos os perfis; o Radarr tem também `Dual áudio` (+25) e o idioma dos perfis em "Any" (antes "Original", que recusava versões só dubladas). Upgrades continuam desligados: arquivo existente não é trocado.
 
-Preferência por português e pelo Amigos Share Club (21/12/2026):
+Ordem de escolha no Radarr e no Sonarr (22/12/2026): **dublado, depois legendado, depois qualidade**. Dublado vence até um Remux em inglês.
 
-- **Prowlarr:** indexador Amigos Share Club (ASC) com prioridade 10; os outros ficam em 25 (número menor vence, mas só no desempate).
-- **Formatos:** o Sonarr também tem `Dual áudio` (+25, expressão `\bdual\b`).
-- **Perfis `HD-1080p` (Radarr e Sonarr) e `HD - 720p/1080p` (Radarr):** HDTV, WEB e Bluray da mesma resolução formam um grupo só, para o português vencer um Bluray em inglês. No Radarr, o Remux-1080p fica fora do grupo e acima dele.
-- **"Download Propers and Repacks" em "Do Not Prefer"** no Radarr e no Sonarr, para um REPACK em inglês não passar na frente. Arquivo com defeito: procurar o REPACK pela busca interativa.
-- **Para desfazer:** valores antigos em `~/backup-arr-2026-12-21`, no servidor.
-- **Conta do ASC:** é apagada após 90 dias sem acesso ao site.
+- **Perfis `HD-1080p` (Radarr e Sonarr) e `HD - 720p/1080p` (Radarr):** as qualidades aceitas formam um grupo só, para os pontos dos formatos decidirem antes da qualidade. O perfil `Any` do Radarr não mudou.
+- **Pontos:** dublado ou dual com português, 202 a 237; "Portuguese" sem dizer se é do Brasil, 67; legendado, 31 a 37; dual sem idioma, 18; inglês, 7 (WEB), 8 (Bluray) ou 9 (Remux). Estes valores substituem os de 06/12.
+- **Tamanho máximo no Radarr (MB por minuto):** WEB-DL e WEBRip 1080p em 100, Bluray 1080p em 150 (antes 46, 63,6 e 82,8). Com o limite antigo, os arquivos grandes em português eram recusados antes de o idioma contar. O Sonarr não precisou mudar.
+- **"Download Propers and Repacks" em "Do Not Prefer"** nos dois, para um REPACK em inglês não passar na frente. Arquivo com defeito: procurar o REPACK pela busca interativa.
+- **Prowlarr:** Amigos Share Club (ASC) com prioridade 10; os outros em 25 (número menor vence, só no desempate). A conta do ASC é apagada após 90 dias sem acesso ao site.
+- **Para desfazer:** valores antigos em `~/backup-arr-2026-12-21` e `~/backup-arr-2026-12-22`, no servidor.
 
 Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 
@@ -187,6 +187,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
 | 21/12/2026 | Amigos Share Club no Prowlarr; Radarr e Sonarr passam a preferir português entre WEB, Bluray e HDTV da mesma resolução; pasta da coleção "Lord of War" corrigida no Radarr |
+| 22/12/2026 | Radarr e Sonarr: dublado, depois legendado, depois qualidade; tamanho máximo dos filmes 1080p aumentado no Radarr |
 
 ## Onde está o resto
 
