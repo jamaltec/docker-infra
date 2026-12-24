@@ -1,7 +1,7 @@
 # Avaliar ao terminar no Jellyfin (beta)
 
 Quando um episódio ou filme termina no Jellyfin, o Maratoma abre um pop-up para avaliar
-(🎬 ABSOLUTE CINEMA, 🔥 Brabo demais, 👍 Bom, 😐 Médio, 👎 Ruim) e marcar a data.
+(🎬 ABSOLUTE CINEMA, 🔥 Valeu cada minuto, 👍 Cumpriu seu papel, 😕 Deixou a desejar, 🗑️ Perdi meu tempo) e marcar a data.
 
 > **Status:** beta pronto no código, **ainda não ligado no servidor**.
 > Código no PR do Maratoma (branch `claude/jellyfin-avaliar` em `jamaltec/MaraToma`).
