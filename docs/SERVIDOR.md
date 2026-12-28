@@ -117,6 +117,16 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 2. `git pull` em `/srv/docker/docker-infra`.
 3. Deploy da stack no Komodo e conferir os logs.
 
+### Pendências do servidor
+
+Anotadas em 28/12/2026. O clone em `/srv/docker/docker-infra` tem 8 commits que só existem nele.
+
+- [ ] Conferir se estas 3 mudanças, feitas direto no servidor, estão funcionando:
+  - `d6360ff`: Jellyfin converte vídeo pela Intel (QSV).
+  - `6c4c5c6`: certificado do Traefik local com a lista de nomes.
+  - `395f2ab`: cartão do Jellyfin no painel anterior (v2), com a API nova.
+- [ ] Enviar os 8 commits ao GitHub, para o `git pull` não parar de novo por versões divergentes. Antes, conferir que não há senha nem chave neles: o repositório é público.
+
 ## Configurações do sistema
 
 | O quê | Como ficou | Por quê |
