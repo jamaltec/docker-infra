@@ -1,0 +1,4 @@
+logs/
+## Arquivos vazios que a Homepage cria sozinha
+kubernetes.yaml
+proxmox.yaml

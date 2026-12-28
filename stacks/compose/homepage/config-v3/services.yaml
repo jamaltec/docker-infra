@@ -1,0 +1,299 @@
+## Painel v3. Cada serviço tem:
+##   href      -> o link que abre ao tocar (nome interno *.jamaltec.com)
+##   server/container -> mostra se o container está rodando (via dockerproxy)
+##   widget    -> números ao vivo; usa a chave de API do env file
+## Chaves: as mesmas do painel anterior (/srv/docker/env_files/homepage.env)
+##
+## As abas ficam em settings.yaml. A aba Inicial é desenhada pelo custom.js.
+## Serviço que aparece em mais de um lugar é escrito uma vez (&nome) e repetido (*nome).
+## O custom.js usa os nomes "Início", "Leituras", "Histórico", "Downloads", "qBittorrent",
+## "Pendências" e "Tarefas": se renomear aqui, mude lá também.
+
+## ---------- Aba Inicial ----------
+## Fonte dos números da aba Inicial (contêiner homepage-coletor). Não aparece na tela.
+- Início:
+    - Leituras:
+        widget:
+          type: customapi
+          url: http://coletor:8000/agora.json
+          refreshInterval: 3600000
+          mappings: []
+    - Histórico:
+        widget:
+          type: customapi
+          url: http://coletor:8000/historico.json
+          refreshInterval: 3600000
+          mappings: []
+
+## ---------- Aba Pendências ----------
+- Pendências:
+    ## Issues abertas no GitHub (crie uma issue para cada tarefa)
+    - Tarefas:
+        icon: mdi-clipboard-check-outline
+        href: https://github.com/jamaltec/docker-infra/issues
+        ## Só issues: a busca deixa os pull requests de fora
+        widget:
+          type: customapi
+          url: https://api.github.com/search/issues?q=repo:jamaltec/docker-infra+is:issue+is:open&per_page=20
+          refreshInterval: 600000 # 10 min (sem login, o GitHub aceita poucas consultas)
+          display: dynamic-list
+          mappings:
+            items: items
+            name: title
+            label: number
+            limit: 20
+            target: https://github.com/jamaltec/docker-infra/issues/{number}
+
+- Erros:
+    ## Serviços fora do ar. Lê a página de status "servidor" do Uptime Kuma
+    - Fora do ar: &s-fora-do-ar
+        icon: uptime-kuma.png
+        href: https://uptime.jamaltec.com
+        widget:
+          type: uptimekuma
+          url: http://uptime-kuma:3001
+          slug: servidor
+          fields: ["up", "down", "incident"]
+    ## Estado das stacks no Komodo (rodando, paradas, com problema)
+    - Stacks: &s-stacks
+        icon: komodo.png
+        href: https://komodo.jamaltec.com
+        widget:
+          type: komodo
+          url: http://{{HOMEPAGE_VAR_SERVER_IP}}:9120
+          key: "{{HOMEPAGE_VAR_KOMODO_KEY}}"
+          secret: "{{HOMEPAGE_VAR_KOMODO_SECRET}}"
+          showStacks: true
+          fields: ["running", "down", "unhealthy"]
+    ## Saúde dos discos (SMART). "failed" = disco dando sinais de que vai morrer
+    - Discos: &s-discos
+        icon: scrutiny.png
+        href: https://scrutiny.jamaltec.com
+        widget:
+          type: scrutiny
+          url: http://scrutiny:8080
+          fields: ["passed", "failed", "unknown"]
+
+- Alertas:
+    ## Avisos do próprio Radarr/Sonarr (indexador fora do ar, disco cheio, erro no download)
+    - Avisos Radarr: &s-avisos-radarr
+        icon: radarr.png
+        href: https://radarr.jamaltec.com/system/status
+        widget:
+          type: customapi
+          url: http://radarr:7878/api/v3/health
+          headers:
+            X-Api-Key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+          display: dynamic-list
+          mappings:
+            name: message
+            label: type
+            limit: 3
+    - Avisos Sonarr: &s-avisos-sonarr
+        icon: sonarr.png
+        href: https://sonarr.jamaltec.com/system/status
+        widget:
+          type: customapi
+          url: http://sonarr:8989/api/v3/health
+          headers:
+            X-Api-Key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+          display: dynamic-list
+          mappings:
+            name: message
+            label: type
+            limit: 3
+    ## Indexador com falha ou desligado aparece aqui
+    - Avisos Prowlarr: &s-avisos-prowlarr
+        icon: prowlarr.png
+        href: https://prowlarr.jamaltec.com/system/status
+        widget:
+          type: customapi
+          url: http://prowlarr:9696/api/v1/health
+          headers:
+            X-Api-Key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+          display: dynamic-list
+          mappings:
+            name: message
+            label: type
+            limit: 3
+
+## ---------- Aba Mídia ----------
+- Mídia:
+    - Jellyfin: &s-jellyfin
+        icon: jellyfin.png
+        href: https://jamidia.jamaltec.com
+        server: jamalserver
+        container: jellyfin
+        widget:
+          type: jellyfin
+          url: http://jellyfin:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          enableBlocks: true
+          enableNowPlaying: false # sem "assistindo agora": só o catálogo
+          enableMediaControl: false
+          fields: ["movies", "series", "episodes"]
+    - MaraToma:
+        icon: mdi-popcorn
+        href: https://maratoma.jamaltec.com
+        description: Toque para registrar
+        server: jamalserver
+        container: maratoma
+        ## Números do mês, da mesma conta da aba Estatísticas do MaraToma
+        widget:
+          type: customapi
+          url: http://maratoma:8765/api/stats?period=month
+          refreshInterval: 300000 # 5 min
+          mappings:
+            - field: totals.hours
+              label: Horas no mês
+              format: float
+            - field: totals.episodes
+              label: Episódios
+              format: number
+            - field: streak.current
+              label: Dias seguidos
+              format: number
+
+## ---------- Aba Serviços ----------
+- Downloads:
+    - qBittorrent: &s-qbittorrent
+        icon: qbittorrent.png
+        href: https://qbit.jamaltec.com
+        server: jamalserver
+        container: qbittorrent
+        widget:
+          type: qbittorrent
+          url: http://qbittorrent:8080
+          username: "{{HOMEPAGE_VAR_QBIT_USER}}"
+          password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
+    - Seerr: &s-seerr
+        icon: jellyseerr.png
+        href: https://seerr.jamaltec.com
+        server: jamalserver
+        container: seerr
+        widget:
+          type: seerr
+          url: http://seerr:5055
+          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+          fields: ["pending", "processing", "available"]
+    - Radarr: &s-radarr
+        icon: radarr.png
+        href: https://radarr.jamaltec.com
+        server: jamalserver
+        container: radarr
+        widget:
+          type: radarr
+          url: http://radarr:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+    - Sonarr: &s-sonarr
+        icon: sonarr.png
+        href: https://sonarr.jamaltec.com
+        server: jamalserver
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://sonarr:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+    - Bazarr:
+        icon: bazarr.png
+        href: https://bazarr.jamaltec.com
+        server: jamalserver
+        container: bazarr
+        widget:
+          type: bazarr
+          url: http://bazarr:6767
+          key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
+
+- Monitoramento:
+    - Fora do ar: *s-fora-do-ar
+    - Stacks: *s-stacks
+
+- Rastreadores:
+    - Prowlarr:
+        icon: prowlarr.png
+        href: https://prowlarr.jamaltec.com
+        server: jamalserver
+        container: prowlarr
+        widget:
+          type: prowlarr
+          url: http://prowlarr:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+    - Avisos Prowlarr: *s-avisos-prowlarr
+
+## ---------- Aba Hardware ----------
+- Sistema:
+    - CPU:
+        icon: mdi-cpu-64-bit
+        widget: &glances
+          type: glances
+          url: http://{{HOMEPAGE_VAR_SERVER_IP}}:61208
+          version: 4
+          metric: cpu
+    - Memória:
+        icon: mdi-memory
+        widget:
+          <<: *glances
+          metric: memory
+    - Temperatura:
+        icon: mdi-thermometer
+        widget:
+          <<: *glances
+          metric: sensor:Package id 0 # temperatura do processador
+    - Rede:
+        icon: mdi-ethernet
+        widget:
+          <<: *glances
+          metric: network:eno1
+
+- Armazenamento:
+    - Pool de mídia:
+        icon: mdi-harddisk
+        widget:
+          <<: *glances
+          metric: fs:/srv/midia
+          chart: false
+    - disco1 (500 GB):
+        icon: mdi-harddisk
+        widget:
+          <<: *glances
+          metric: fs:/mnt/disco1
+          chart: false
+    - disco2 (500 GB):
+        icon: mdi-harddisk
+        widget:
+          <<: *glances
+          metric: fs:/mnt/disco2
+          chart: false
+    - disco4 (2 TB):
+        icon: mdi-harddisk
+        widget:
+          <<: *glances
+          metric: fs:/mnt/disco4
+          chart: false
+    - disco5 (2 TB):
+        icon: mdi-harddisk
+        widget:
+          <<: *glances
+          metric: fs:/mnt/disco5
+          chart: false
+
+- Saúde dos discos:
+    - Discos: *s-discos
+
+## ---------- Aba Resumidos ----------
+- Avisos:
+    - Avisos Radarr: *s-avisos-radarr
+    - Avisos Sonarr: *s-avisos-sonarr
+    - Avisos Prowlarr: *s-avisos-prowlarr
+
+- Agora:
+    - qBittorrent: *s-qbittorrent
+    - Jellyfin: *s-jellyfin
+    - Radarr: *s-radarr
+    - Sonarr: *s-sonarr
+    - Seerr: *s-seerr
+
+- Estado:
+    - Fora do ar: *s-fora-do-ar
+    - Stacks: *s-stacks
+    - Discos: *s-discos

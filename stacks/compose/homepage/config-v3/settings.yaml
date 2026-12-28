@@ -1,0 +1,76 @@
+title: JamalServer
+language: pt-BR
+theme: dark
+color: slate
+headerStyle: clean
+hideVersion: true
+fullWidth: true # usa a largura toda (monitor 1920 e telinha 1920x480)
+statusStyle: dot # bolinha verde/vermelha no canto do card
+bookmarksStyle: icons
+useEqualHeights: true
+disableIndexing: true
+
+## Abas, na ordem do menu. Cada uma abre direto pelo endereço (#inicial, #hardware...).
+## Os endereços antigos #resumo e #completo levam para a aba Inicial.
+## Para mudar um bloco de aba, troque o "tab" dele.
+layout:
+  Início:
+    tab: Inicial
+    style: row
+    columns: 1
+  Pendências:
+    tab: Pendências
+    style: row
+    columns: 1
+  Erros:
+    tab: Pendências
+    style: row
+    columns: 1
+  Alertas:
+    tab: Pendências
+    style: row
+    columns: 1
+  Mídia:
+    tab: Mídia
+    style: row
+    columns: 2
+  Downloads:
+    tab: Serviços
+    style: row
+    columns: 3
+  Monitoramento:
+    tab: Serviços
+    style: row
+    columns: 1
+  Rastreadores:
+    tab: Serviços
+    style: row
+    columns: 1
+  Atalhos:
+    tab: Serviços
+    style: row
+    columns: 1
+  Sistema:
+    tab: Hardware
+    style: row
+    columns: 2
+  Armazenamento:
+    tab: Hardware
+    style: row
+    columns: 1
+  Saúde dos discos:
+    tab: Hardware
+    style: row
+    columns: 1
+  Avisos:
+    tab: Resumidos
+    style: row
+    columns: 3
+  Agora:
+    tab: Resumidos
+    style: row
+    columns: 2
+  Estado:
+    tab: Resumidos
+    style: row
+    columns: 1

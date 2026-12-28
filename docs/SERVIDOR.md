@@ -93,7 +93,8 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | Prowlarr | 9696 | `http://prowlarr:9696` | Indexadores | `volumes/prowlarr` |
 | Bazarr | 6767 | `http://bazarr:6767` | Legendas em PT-BR para filmes, séries e animes | `volumes/bazarr` |
 | qBittorrent | 8080 (6881 tcp/udp) | `http://qbittorrent:8080` | Downloads, sem VPN por enquanto | `volumes/qbittorrent` |
-| Homepage | 3000 | | Painel em abas: `#resumo` (telinha 1920×480) e `#completo` (monitor, tablet); **deploy pendente** | config neste repositório |
+| Homepage | 3000 | | Painel v3 em 6 abas (Inicial, Pendências, Mídia, Serviços, Hardware, Resumidos), em `config-v3`; **deploy pendente**. Painel anterior (v2) guardado em `config` | config neste repositório |
+| Coletor do painel | (nenhuma) | `http://coletor:8000` | Mede processador, memória, temperatura, discos e pastas para a aba Inicial; só leitura; stack do Homepage | `volumes/homepage/coletor` |
 | Uptime Kuma | 3001 | `http://uptime-kuma:3001` | Testa os serviços e avisa no Telegram; página de status `servidor` | `volumes/uptime-kuma` |
 | Scrutiny | (nenhuma; só pelo nome) | `http://scrutiny:8080` | Saúde (SMART) dos discos; aviso no Telegram | `volumes/scrutiny` |
 | Glances | 61208 (rede do host) | | Números do sistema para a Homepage (CPU, memória, temperatura, rede, discos) | nenhum |
@@ -160,7 +161,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | Aparelho | Detalhe | Papel |
 | --- | --- | --- |
 | PC principal | Windows, nome `desktop-h7roema`, RTX 4060 Ti, HD de 2 TB | Destino de backup; nó do Tdarr para AV1 no futuro |
-| Tablet | Galaxy Tab S6 Lite | Painel de sensores do PC; Homepage (`#completo`) quando sobrar |
+| Tablet | Galaxy Tab S6 Lite | Painel de sensores do PC; Homepage quando sobrar |
 
 ## Histórico
 
@@ -176,6 +177,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
+| 28/12/2026 | Planejado: painel v3 (identidade Jamal Server, 6 abas, números reais pelo coletor); painel v2 guardado para voltar com `PAINEL=config` |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
 
 ## Onde está o resto
