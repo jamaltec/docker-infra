@@ -176,11 +176,12 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 06/12/2026 | Internet de casa atrás de CGNAT (sem IP público nem IPv6); Oracle grátis no Brasil exige CNPJ. Stack traefik-kop para publicar rotas num Traefik remoto via NetBird |
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
+| 24/12/2026 | Planejado (beta, ainda não ligado): avaliar no MaraToma ao terminar no Jellyfin, pelo plugin Webhook; compose do MaraToma lê `env_files/maratoma.env` |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
 
 ## Onde está o resto
 
-- Passo a passo dos nomes internos: `docs/NOMES-INTERNOS.md`; da Homepage: `docs/HOMEPAGE.md`
+- Passo a passo dos nomes internos: `docs/NOMES-INTERNOS.md`; da Homepage: `docs/HOMEPAGE.md`; avaliar ao terminar no Jellyfin (beta): `docs/JELLYFIN-AVALIAR.md`
 
 - Guia de estudos e pendências do servidor: <https://claude.ai/artifact/PKNfMPh5K12RGXGvAL5KfQ>
 - Setup físico (case da tela, fonte, tablet): <https://claude.ai/artifact/1R7LVNEXDNVssaZKg1uAsT>

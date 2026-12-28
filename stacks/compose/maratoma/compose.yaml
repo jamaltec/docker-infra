@@ -21,6 +21,11 @@ services:
     restart: unless-stopped
     ports:
       - 8765:8765
+    ## Segredos fora do git (token do Jellyfin, Telegram). Sem o arquivo, nada muda.
+    ## Passo a passo: docs/JELLYFIN-AVALIAR.md
+    env_file:
+      - path: /srv/docker/env_files/maratoma.env
+        required: false
     environment:
       ## Endereço mostrado no QR e no menu (o IP de dentro do container não serve)
       MARATOMA_PUBLIC_URL: http://192.168.0.45:8765
