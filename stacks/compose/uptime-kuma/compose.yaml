@@ -4,7 +4,7 @@
 
 ## Testa cada serviço a cada minuto e avisa no Telegram quando algo cai.
 ## A Homepage mostra o resumo (no ar / fora do ar) pela página de status "servidor".
-## Acesso: https://uptime.jamaltec.com (casa e Tailscale) ou http://IP-DO-SERVIDOR:3001
+## Acesso: https://uptime.jamaltec.com (casa e Tailscale)
 ##
 ## Antes do primeiro deploy (como usuário jamal):
 ##   mkdir -p /srv/docker/volumes/uptime-kuma
@@ -19,8 +19,9 @@ services:
     image: louislam/uptime-kuma:2
     container_name: uptime-kuma
     restart: unless-stopped
+    ## Só neste computador (127.0.0.1). Os outros aparelhos entram pelo nome com HTTPS (Traefik local)
     ports:
-      - 3001:3001
+      - 127.0.0.1:3001:3001
     environment:
       TZ: America/Sao_Paulo
     volumes:

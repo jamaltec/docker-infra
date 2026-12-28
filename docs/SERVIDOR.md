@@ -1,7 +1,7 @@
 # JamalServer: ficha do servidor
 
 Referência única do servidor de casa: peças, discos, rede, serviços e configurações feitas.
-Atualizada em 13/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
+Atualizada em 28/12/2026. Ao mudar algo no servidor, atualize esta ficha no mesmo commit.
 
 > Este repositório é **público**. Aqui não entram senhas, chaves de API nem tokens.
 > Eles ficam em `/srv/docker/env_files/` no servidor, fora do git.
@@ -84,21 +84,24 @@ Proteções:
 
 Todos na rede Docker externa `media` (criada com `docker network create media`), em que um container chama o outro pelo nome.
 
+**Porta com 🔒** só atende no próprio servidor (`127.0.0.1`). Nos outros aparelhos, use o nome com HTTPS (seção "Acesso externo").
+Um app ligado ao outro usa sempre o endereço da rede `media` (`http://radarr:7878`), nunca `192.168.0.45:porta`.
+
 | Serviço | Porta | Endereço na rede `media` | Função | Dados em |
 | --- | --- | --- | --- | --- |
 | Jellyfin | 8096 (e 7359/udp) | `http://jellyfin:8096` | Assistir | `volumes/jellyfin` |
 | Seerr | 5055 | `http://seerr:5055` | Pedir filmes e séries | `volumes/seerr` |
-| Radarr | 7878 | `http://radarr:7878` | Filmes | `volumes/radarr` |
-| Sonarr | 8989 | `http://sonarr:8989` | Séries e animes | `volumes/sonarr` |
-| Prowlarr | 9696 | `http://prowlarr:9696` | Indexadores | `volumes/prowlarr` |
-| Bazarr | 6767 | `http://bazarr:6767` | Legendas em PT-BR para filmes, séries e animes | `volumes/bazarr` |
-| qBittorrent | 8080 (6881 tcp/udp) | `http://qbittorrent:8080` | Downloads, sem VPN por enquanto | `volumes/qbittorrent` |
-| Homepage | 3000 | | Painel em abas: `#resumo` (telinha 1920×480) e `#completo` (monitor, tablet); **deploy pendente** | config neste repositório |
-| Uptime Kuma | 3001 | `http://uptime-kuma:3001` | Testa os serviços e avisa no Telegram; página de status `servidor` | `volumes/uptime-kuma` |
+| Radarr | 🔒 7878 | `http://radarr:7878` | Filmes | `volumes/radarr` |
+| Sonarr | 🔒 8989 | `http://sonarr:8989` | Séries e animes | `volumes/sonarr` |
+| Prowlarr | 🔒 9696 | `http://prowlarr:9696` | Indexadores | `volumes/prowlarr` |
+| Bazarr | 🔒 6767 | `http://bazarr:6767` | Legendas em PT-BR para filmes, séries e animes | `volumes/bazarr` |
+| qBittorrent | 🔒 8080 (6881 tcp/udp aberta) | `http://qbittorrent:8080` | Downloads, sem VPN por enquanto | `volumes/qbittorrent` |
+| Homepage | 🔒 3000 | | Painel em abas: `#resumo` (telinha 1920×480) e `#completo` (monitor, tablet); **deploy pendente** | config neste repositório |
+| Uptime Kuma | 🔒 3001 | `http://uptime-kuma:3001` | Testa os serviços e avisa no Telegram; página de status `servidor` | `volumes/uptime-kuma` |
 | Scrutiny | (nenhuma; só pelo nome) | `http://scrutiny:8080` | Saúde (SMART) dos discos; aviso no Telegram | `volumes/scrutiny` |
 | Glances | 61208 (rede do host) | | Números do sistema para a Homepage (CPU, memória, temperatura, rede, discos) | nenhum |
 | Komodo | 9120 | | Deploy das stacks | `volumes/komodo` |
-| MaraToma | 8765 | | Diário de animes (imagem feita do GitHub `jamaltec/MaraToma`) | `volumes/maratoma/data` |
+| MaraToma | 🔒 8765 | | Diário de animes (imagem feita do GitHub `jamaltec/MaraToma`) | `volumes/maratoma/data` |
 | Traefik (local) | 80 e 443 | | Nomes internos com HTTPS (`https://<nome>.jamaltec.com`), certificado coringa via Cloudflare DNS-01 | `volumes/traefik/acme.json` |
 | traefik-kop | (nenhuma; rede do host) | | Publica no Traefik remoto (via NetBird `wt0`) só os labels `kop.public.traefik.*` | variáveis no Komodo |
 
@@ -154,6 +157,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
   Certificado: um só, `*.jamaltec.com`, tirado pelo Traefik local com o token da Cloudflare em `/srv/docker/env_files/traefik.env`.
 - Radarr, Sonarr, Prowlarr e qBittorrent **saíram da internet** em 13/12/2026 (a chave de API do Radarr vazou num print; trocar a chave).
 - **Ficam fora da internet de propósito**: Komodo (controla o Docker inteiro), Homepage, MaraToma, Bazarr (não têm login) e, desde 13/12/2026, Radarr, Sonarr, Prowlarr e qBittorrent. Decisão do dono em 06/12/2026.
+- Homepage e MaraToma fora de casa: **só pelo Tailscale**. Decisão do dono em 28/12/2026.
 
 ## Outros aparelhos
 
@@ -177,6 +181,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 06/12/2026 | Radarr/Sonarr preferem PT-BR (formatos personalizados); stack do Bazarr para legendas |
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
+| 28/12/2026 | Portas dos apps internos passam a atender só no próprio servidor (`127.0.0.1`); acesso pelos nomes `*.jamaltec.com`. **Deploy pendente** |
 
 ## Onde está o resto
 

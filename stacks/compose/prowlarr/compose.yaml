@@ -10,8 +10,9 @@ services:
     image: lscr.io/linuxserver/prowlarr:latest
     container_name: prowlarr
     restart: unless-stopped
+    ## Só neste computador (127.0.0.1). Os outros aparelhos entram pelo nome com HTTPS (Traefik local)
     ports:
-      - 9696:9696
+      - 127.0.0.1:9696:9696
     environment:
       PUID: 1000
       PGID: 1000

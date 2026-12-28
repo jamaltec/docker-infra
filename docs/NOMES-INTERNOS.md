@@ -40,9 +40,9 @@ chmod 600 /srv/docker/volumes/traefik/acme.json
 hx /srv/docker/env_files/traefik.env
 #    CF_DNS_API_TOKEN=cole-o-token-aqui
 
-# 4) Homepage aceitar o nome novo: acrescente ,painel.jamaltec.com no fim da linha
+# 4) Homepage aceitar o nome novo: a linha precisa ter painel.jamaltec.com
 hx /srv/docker/env_files/homepage.env
-#    HOMEPAGE_ALLOWED_HOSTS=192.168.0.45:3000,painel.jamaltec.com
+#    HOMEPAGE_ALLOWED_HOSTS=painel.jamaltec.com
 
 # 5) Baixar este repositório atualizado
 cd /srv/docker/docker-infra && git pull
@@ -73,7 +73,7 @@ O NetBird continua só para o Traefik remoto (Jellyfin e Seerr públicos). Para 
 3. No celular, o app do Tailscale já aceita essa rota sozinho (opção "Use Tailscale subnets" ligada).
 
 Conferir no celular, no 4G, com o Tailscale ligado: `https://radarr.jamaltec.com` abre.
-Limite: numa rede de fora que também use `192.168.0.x` (comum em roteador), pode falhar. Nesse caso use o IP do Tailscale do servidor (`100.126.143.25`).
+Limite: numa rede de fora que também use `192.168.0.x` (comum em roteador), pode falhar. Nesse caso, use os dados móveis do celular.
 
 ## 6. Trocar a chave do Radarr que vazou (5 min)
 
@@ -85,4 +85,11 @@ Limite: numa rede de fora que também use `192.168.0.x` (comum em roteador), pod
 
 - Voltar ao que era antes: no Komodo, faça deploy das stacks usando o commit anterior (`git checkout 5eb3d1f` em `/srv/docker/docker-infra`) e pare a stack `traefik`.
   Recrie na Cloudflare os registros apagados no passo 2.
-- Os endereços com IP e porta (`http://192.168.0.45:7878` etc.) continuam funcionando o tempo todo.
+- Radarr, Sonarr, Prowlarr, Bazarr, qBittorrent, Homepage, MaraToma e Uptime Kuma **não abrem mais** por IP e porta em outros aparelhos (só pelo nome).
+  Se o Traefik cair, há duas entradas de emergência:
+  - No próprio servidor: abra o navegador em `http://localhost:7878` (ou a porta do app, na tabela de `SERVIDOR.md`).
+  - De outro computador, abra um túnel SSH e deixe a janela aberta. Depois acesse `http://localhost:7878` nesse computador:
+    ```bash
+    ssh -L 7878:localhost:7878 jamal@192.168.0.45
+    ```
+- Jellyfin (8096), Seerr (5055) e Komodo (9120) continuam abrindo por IP e porta.

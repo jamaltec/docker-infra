@@ -11,8 +11,9 @@ services:
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
     restart: unless-stopped
+    ## Só neste computador (127.0.0.1). Os outros aparelhos entram pelo nome com HTTPS (Traefik local)
     ports:
-      - 8989:8989
+      - 127.0.0.1:8989:8989
     environment:
       PUID: 1000
       PGID: 1000

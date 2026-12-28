@@ -13,7 +13,7 @@ services:
     container_name: qbittorrent
     restart: unless-stopped
     ports:
-      - 8080:8080 # WebUI
+      - 127.0.0.1:8080:8080 # WebUI: só neste computador; os outros entram por https://qbit.jamaltec.com
       - 6881:6881 # porta do torrent
       - 6881:6881/udp
     environment:
