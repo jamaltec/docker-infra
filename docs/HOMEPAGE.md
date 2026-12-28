@@ -52,6 +52,7 @@ Tudo em `stacks/compose/homepage/`. Depois de mudar: `git pull` no servidor e Ct
 | Abas e em qual delas fica cada bloco | `config-v3/settings.yaml` |
 | Serviços, links e cartões | `config-v3/services.yaml` |
 | Quais discos aparecem | `compose.yaml`, linha `DISCOS` (pede deploy) |
+| Como o servidor é medido | `coletor/coletor.py` (depois do `git pull`, `docker restart homepage-coletor`) |
 
 ## De onde vêm os números da aba Inicial
 
