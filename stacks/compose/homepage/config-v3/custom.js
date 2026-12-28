@@ -273,7 +273,10 @@ void main(){vec2 q=vec2(gl_FragCoord.x,T.y-gl_FragCoord.y),r=T;float b=0.,v;
       dispatchEvent(new Event("hw-pronto"));
       const g = [grafico(el.querySelector('[data-k="cpu"]'), serie([1, 2]), [VM, AM], ([u, t]) => u === null ? "sem dados" : `uso ${nf(u)}%` + (t === null ? "" : `, ${nf(t)} °C`)), grafico(el.querySelector('[data-k="mem"]'), serie([3]), [AZ], ([m]) => m === null ? "sem dados" : `${nf(m)}%`)];
       const B = [...el.querySelectorAll("[data-h]")], troca = h => { H = h; B.forEach(b => b.setAttribute("aria-pressed", +b.dataset.h === h)); g.forEach(f => f()); };
-      B.forEach(b => b.onclick = () => troca(+b.dataset.h)); troca(24); redesenha = () => g.forEach(f => f()); pinta();
+      let escolheu = false; B.forEach(b => b.onclick = () => { escolheu = true; troca(+b.dataset.h); }); troca(24);
+      // com pouco historico, abre em 1 h ou 6 h para a linha ja aparecer; o toque num botao vale mais
+      redesenha = () => { const l = L.historico, h = l && l.length ? (Date.now() / 1000 - l[0][0]) / 3600 : 24; if (escolheu) g.forEach(f => f()); else troca(h < 2 ? 1 : h < 8 ? 6 : 24); };
+      if (L.historico) redesenha(); pinta();
     }
   }
   monta(); setInterval(monta, 120);
