@@ -4,10 +4,15 @@
 
 ## Painel com atalhos, avisos e estado de todos os serviços
 ## Acesso: https://painel.jamaltec.com (casa e Tailscale) ou http://IP-DO-SERVIDOR:3000
-##   Telinha 1920x480: https://painel.jamaltec.com/#resumo
-##   Monitor e tablet: https://painel.jamaltec.com/#completo
+##   Telinha 1920x480: https://painel.jamaltec.com/#resumo (abre direto, sem a tela de entrada)
 ##
-## Configuração (serviços, widgets, aparência): ./config, neste repositório
+## VERSÕES DO PAINEL (cada uma em sua pasta, neste repositório)
+##   config-v3  painel novo: identidade Jamal Server, 6 abas, números reais do servidor
+##   config     painel anterior (v2), guardado sem nenhuma mudança
+## Para voltar ao anterior: no Komodo, stack homepage > Environment, escreva
+##   PAINEL=config
+## e faça o deploy. Para retornar ao novo, apague a linha e faça o deploy.
+##
 ## Chaves de API e IP do servidor: /srv/docker/env_files/homepage.env (fora do git)
 ##   HOMEPAGE_ALLOWED_HOSTS=IP-DO-SERVIDOR:3000,painel.jamaltec.com   <- obrigatório
 ##   HOMEPAGE_VAR_SERVER_IP=IP-DO-SERVIDOR
@@ -29,7 +34,11 @@ services:
       TZ: America/Sao_Paulo
       LOG_TARGETS: stdout # não grava logs dentro da pasta do repositório
     volumes:
-      - /srv/docker/docker-infra/stacks/compose/homepage/config:/app/config
+      - type: bind
+        source: /srv/docker/docker-infra/stacks/compose/homepage/${PAINEL:-config-v3}
+        target: /app/config
+        bind:
+          create_host_path: false # sem o "git pull" antes, o deploy avisa em vez de abrir um painel vazio
     ## Nome interno (só em casa e pelo Tailscale), pelo Traefik local
     labels:
       traefik.enable: "true"
@@ -41,6 +50,36 @@ services:
       - homepage-docker
     depends_on:
       - dockerproxy
+      - coletor
+
+  ## Mede o servidor para a aba Inicial: processador, memória, temperatura, histórico
+  ## de 24 h, discos e tamanho das pastas. Só lê; sem porta aberta e sem senha.
+  coletor:
+    image: python:3.13-alpine
+    container_name: homepage-coletor
+    restart: unless-stopped
+    command: python -u /app/coletor.py
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TZ: America/Sao_Paulo
+      DISCOS: disco1 disco2 disco4 disco5 # pastas em /mnt que aparecem no painel
+    volumes:
+      - type: bind
+        source: /srv/docker/docker-infra/stacks/compose/homepage/coletor
+        target: /app
+        read_only: true
+        bind:
+          create_host_path: false
+      - /srv/docker/volumes/homepage/coletor:/dados # histórico dos gráficos
+      ## Só leitura (rslave: segue discos que montam depois)
+      - /mnt:/mnt:ro,rslave
+      - /srv/midia:/srv/midia:ro,rslave
+    networks:
+      - homepage-docker # Homepage lê em http://coletor:8000
+      - media # lê a saúde dos discos em http://scrutiny:8080
 
   ## Dá ao Homepage acesso SÓ DE LEITURA à lista de containers.
   ## Mais seguro que montar o docker.sock direto no Homepage.

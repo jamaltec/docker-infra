@@ -1,9 +1,74 @@
-# Homepage: passo a passo para ligar
+# Homepage: painel do servidor
 
-Fazer **depois** do `docs/NOMES-INTERNOS.md` (os links da Homepage usam os nomes `*.jamaltec.com`).
-Tempo total: **cerca de 1 hora**. Faça na ordem.
+A primeira instalação (mais abaixo) é feita **depois** do `docs/NOMES-INTERNOS.md` (os links da Homepage usam os nomes `*.jamaltec.com`).
 
-## Como o painel funciona
+## Aplicar o painel v3 (cerca de 10 min)
+
+O painel anterior (v2) continua guardado em `stacks/compose/homepage/config`, sem nenhuma mudança.
+A v3 fica ao lado, em `config-v3`.
+
+1. No GitHub, faça o merge do pull request. Pelo fluxo deste repositório, o merge sozinho não muda o servidor: o painel só troca no deploy.
+2. No servidor (`ssh jamal@192.168.0.45`), baixe os arquivos **antes** do deploy:
+
+   ```bash
+   # entra na pasta do repositório e mostra se há mudanças feitas só no servidor
+   cd /srv/docker/docker-infra && git status --short
+
+   # baixa a versão nova
+   git pull
+
+   # cria a pasta onde fica o histórico dos gráficos
+   mkdir -p /srv/docker/volumes/homepage/coletor
+   ```
+
+   Se o `git status` listar arquivos com `M`, ou o `git pull` der erro, pare e resolva isso antes.
+   Se o deploy reclamar que `config-v3` não existe, faltou o `git pull`.
+3. No Komodo, abra a stack **homepage** e faça o **Deploy**.
+
+### Conferir se está rodando
+
+1. `docker ps --filter name=homepage` mostra 3 contêineres: `homepage`, `homepage-dockerproxy` e `homepage-coletor`.
+2. `docker logs homepage-coletor` mostra `coletor no ar` e, depois, `pastas medidas`.
+3. `https://painel.jamaltec.com` abre a tela de entrada; **Entrar** leva à aba Inicial com processador, memória e temperatura.
+   Se aparecer o visual antigo, recarregue com Ctrl+F5.
+
+Os gráficos começam vazios e ganham um ponto por minuto. O que não tiver leitura aparece como "sem dados".
+
+### Voltar para o painel anterior (2 min)
+
+1. No Komodo, stack **homepage** > **Environment**, escreva `PAINEL=config`.
+2. **Deploy**.
+
+Para retornar à v3, apague essa linha e faça o deploy de novo.
+
+## Onde editar a v3
+
+Tudo em `stacks/compose/homepage/`. Depois de mudar: `git pull` no servidor e Ctrl+F5 no navegador.
+
+| Quero mudar | Arquivo |
+| --- | --- |
+| Nome da saudação, letreiro, tela de entrada, fundo, nome e cor das pastas | `config-v3/custom.js`, bloco **AJUSTE AQUI** no começo |
+| Cores, tamanhos e letras | `config-v3/custom.css` |
+| Abas e em qual delas fica cada bloco | `config-v3/settings.yaml` |
+| Serviços, links e cartões | `config-v3/services.yaml` |
+| Quais discos aparecem | `compose.yaml`, linha `DISCOS` (pede deploy) |
+
+## De onde vêm os números da aba Inicial
+
+| Bloco | Fonte |
+| --- | --- |
+| Processador, memória, temperatura, último reset, gráficos | contêiner `homepage-coletor` |
+| Espaço por pasta | `homepage-coletor`, medido a cada 6 h |
+| Armazenamento e saúde dos discos | `homepage-coletor` e Scrutiny |
+| Downloads e peers | qBittorrent |
+| Pendências | issues abertas em `jamaltec/docker-infra` |
+| "Estamos operando há" e anéis do topo | Glances |
+
+---
+
+# Guia da primeira instalação (painel v2)
+
+## Como o painel v2 funciona
 
 - Um endereço só, duas abas. O grupo **Avisos** aparece nas duas.
   - `https://painel.jamaltec.com/#resumo`: cabe na **telinha 1920×480** (avisos + o que está acontecendo agora).
@@ -99,3 +164,5 @@ Conferir: `https://painel.jamaltec.com/#completo` no PC. Card com erro = chave e
 - Temperatura vazia: o nome do sensor pode ser outro. Abra `http://192.168.0.45:61208/api/4/sensors`, ache o da CPU
   e troque `Package id 0` em `homepage/config/services.yaml`.
 - Telinha cortando embaixo: dá para tirar um card do grupo **Agora** ou mover um aviso para a aba Completo.
+- "sem dados" na aba Inicial: veja `docker logs homepage-coletor`. No bloco do qBittorrent, confira usuário e senha em `homepage.env`.
+- Cartão **Rede** vazio na aba Hardware: a placa de rede pode ter outro nome. Rode `ip -br link` e troque `eno1` em `services.yaml`.
