@@ -185,7 +185,7 @@ void main(){vec2 q=vec2(gl_FragCoord.x,T.y-gl_FragCoord.y),r=T;float b=0.,v;
     const liga = A.ligado_em ? new Date(A.ligado_em * 1000) : null;
     const baixando = L.downloads && L.downloads.filter(t => t.progress < 1 && !/^(paused|stopped)|error|missing/i.test(t.state));
     const peers = L.downloads && L.downloads.reduce((n, t) => n + (t.num_seeds || 0) + (t.num_leechs || 0), 0);
-    const rep = (A.pastas || []).filter(p => p.repetido >= 1e9).map(p => `${limpa((PAINEL.pastas[p.nome] || [p.nome])[0])}: ${tb(p.repetido)} já contados nas outras pastas.`).join(" ");
+    const rep = (A.pastas || []).filter(p => p.repetido >= 1e9).map(p => `Mais ${tb(p.repetido)} em ${limpa((PAINEL.pastas[p.nome] || [p.nome])[0])} são os mesmos arquivos das outras pastas e não ocupam espaço a mais.`).join(" ");
     const est = d => !d.montado ? ["Fora do ar", "disco não encontrado", 1] : d.falha === null ? ["Sem dados", "", 0] : [d.falha ? "Com falha" : "Bom", d.realocados ? `${nf(d.realocados)} setores realocados` : "", d.falha || d.realocados > 0];
     const T = L.pendencias;
     return [
