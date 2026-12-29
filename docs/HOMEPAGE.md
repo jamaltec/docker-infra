@@ -54,12 +54,13 @@ Tudo em `stacks/compose/homepage/`. Depois de mudar: `git pull` no servidor e Ct
 | Quais discos aparecem | `compose.yaml`, linha `DISCOS` (pede deploy) |
 | Como o servidor é medido | `coletor/coletor.py` (depois do `git pull`, `docker restart homepage-coletor`) |
 
-### Regra: o topo do painel não muda
+### Regra: o topo e o logo do painel não mudam
 
 Decisão do dono em 29/12/2026. A faixa do topo fica como está até ele pedir: saudação, data e hora,
-contador "Estamos operando há" e letreiro vermelho com o ícone. Mudanças gerais de letra, tamanho,
-cor ou espaço também não se aplicam a ela (em `custom.css`: `#widgets-wrap::before`,
-`#information-widgets-right`, `#recado` e `#letreiro`).
+contador "Estamos operando há" e letreiro vermelho com o ícone. O logo acima do menu lateral entra na
+mesma regra; o menu, não. Mudanças gerais de letra, tamanho,
+cor ou espaço também não se aplicam a eles (em `custom.css`: `#widgets-wrap::before`,
+`#information-widgets-right`, `#recado`, `#letreiro` e `#tabs::before`).
 
 ## De onde vêm os números da aba Inicial
 
