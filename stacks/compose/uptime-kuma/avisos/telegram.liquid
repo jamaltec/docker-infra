@@ -1,0 +1,48 @@
+{%- assign publico = false -%}
+{%- if hostnameOrURL contains "https://" -%}{%- assign publico = true -%}{%- endif -%}
+{%- assign nome = name | escape -%}
+{%- if heartbeatJSON == nil -%}
+{%- if msg contains "will expire in" -%}
+🟡 <b>{{ nome }}: certificado ou domínio vencendo</b>
+Vence em {{ msg | split: "will expire in " | last | replace: "days", "dias" | escape }}.
+<b>O que fazer:</b> confira a renovação do certificado no Traefik.
+{%- else -%}
+✅ <b>Aviso de teste</b>
+Se você leu isto, está funcionando.
+{%- endif -%}
+{%- elsif heartbeatJSON.status == 1 -%}
+✅ <b>{{ nome }} voltou</b>
+{%- if heartbeatJSON.lastDownTime -%}
+{%- assign fim = heartbeatJSON.time | date: "%s" | plus: 0 -%}
+{%- assign inicio = heartbeatJSON.lastDownTime | date: "%s" | plus: 0 -%}
+{%- assign minutos = fim | minus: inicio | divided_by: 60 | round | at_least: 1 %}
+Ficou fora por cerca de {% if minutos < 60 %}{{ minutos }} min{% else %}{{ minutos | divided_by: 60 | floor }} h {{ minutos | modulo: 60 }} min{% endif %}.
+{%- endif -%}
+{%- else -%}
+{%- assign m = heartbeatJSON.msg -%}
+{%- assign semrede = false -%}
+{%- if m contains "ENOTFOUND" or m contains "EAI_AGAIN" or m contains "EHOSTUNREACH" or m contains "ENETUNREACH" -%}{%- assign semrede = true -%}{%- endif -%}
+🔴 <b>{{ nome }} fora do ar</b> ({{ heartbeatJSON.localDateTime | slice: 11, 5 }})
+{% if publico and semrede -%}
+<b>O que houve:</b> o servidor está sem internet.
+<b>O que fazer:</b> veja se a internet de casa funciona. Se sim, confira o cabo de rede do servidor.
+{%- elsif publico and m contains "status code" -%}
+<b>O que houve:</b> o endereço de fora abre, mas não chega ao servidor.
+<b>O que fazer:</b> reinicie o traefik-kop no Komodo.
+{%- elsif publico -%}
+<b>O que houve:</b> o endereço de fora não respondeu.
+<b>O que fazer:</b> espere 10 min. Se não voltar, reinicie o traefik-kop no Komodo.
+{%- elsif semrede or m contains "ECONNREFUSED" -%}
+<b>O que houve:</b> o programa está parado.
+<b>O que fazer:</b> inicie o {{ nome }} no Komodo.
+{%- elsif m contains "timeout" -%}
+<b>O que houve:</b> o programa travou e não responde.
+<b>O que fazer:</b> reinicie o {{ nome }} no Komodo.
+{%- elsif m contains "status code" -%}
+<b>O que houve:</b> o programa está ligado, mas com erro interno.
+<b>O que fazer:</b> reinicie o {{ nome }} no Komodo.
+{%- else -%}
+<b>O que houve:</b> {{ m | truncate: 120 | escape }}
+<b>O que fazer:</b> reinicie o {{ nome }} no Komodo.
+{%- endif -%}
+{%- endif -%}
