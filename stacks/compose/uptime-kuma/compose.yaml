@@ -12,6 +12,7 @@
 ## Configuração (feita na tela do Uptime Kuma, fica salva no volume):
 ##   1. Monitores do tipo HTTP pela rede "media": http://jellyfin:8096, http://radarr:7878 ...
 ##   2. Settings > Notifications > Telegram (token do bot e Chat ID)
+##      Ligue "Use custom message template", formato HTML, e cole avisos/telegram.liquid
 ##   3. Status Pages > New, slug "servidor", com todos os monitores
 
 services:

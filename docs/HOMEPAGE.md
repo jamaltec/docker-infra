@@ -95,12 +95,14 @@ Por SSH (`ssh jamal@192.168.0.45`):
 mkdir -p /srv/docker/volumes/uptime-kuma
 mkdir -p /srv/docker/volumes/scrutiny/config /srv/docker/volumes/scrutiny/influxdb
 
-# 2) Aviso do Scrutiny no Telegram (abre o editor; cole a linha e salve)
-hx /srv/docker/env_files/scrutiny.env
-#    SCRUTINY_NOTIFY_URLS=telegram://TOKEN@telegram?chats=CHATID
-
-# 3) Baixar este repositório atualizado
+# 2) Baixar este repositório atualizado
 cd /srv/docker/docker-infra && git pull
+
+# 3) Aviso do Scrutiny no Telegram: copia o script e abre o editor (cole as linhas e salve)
+cp stacks/compose/scrutiny/avisos/avisar.pl /srv/docker/volumes/scrutiny/config/
+hx /srv/docker/env_files/scrutiny.env
+#    SCRUTINY_NOTIFY_URLS=script:///opt/scrutiny/config/avisar.pl
+#    AVISO_TELEGRAM=telegram://TOKEN@telegram?chats=CHATID
 ```
 
 ## 3. Deploy no Komodo (10 min)
@@ -115,7 +117,8 @@ Conferir:
 ## 4. Configurar o Uptime Kuma (15 min)
 
 1. **Settings > Notifications > Setup Notification** > tipo **Telegram** > cole o token e o Chat ID >
-   marque **Default enabled** e **Apply on all existing monitors** > **Test** > Save.
+   marque **Default enabled** e **Apply on all existing monitors** > ligue o modelo de mensagem próprio, formato **HTML**, e cole
+   `stacks/compose/uptime-kuma/avisos/telegram.liquid` > **Test** > Save.
 2. **Add New Monitor**, tipo **HTTP(s)**, intervalo 60 s, um para cada:
 
    | Nome | URL |
@@ -128,7 +131,7 @@ Conferir:
    | Bazarr | `http://bazarr:6767` |
    | qBittorrent | `http://qbittorrent:8080` |
    | MaraToma | `http://maratoma:8765` |
-   | Jellyfin público | `https://jamidia.jamaltec.com/health` (testa o caminho pela internet) |
+   | Jellyfin público | `https://jamidia.jamaltec.com/health` (testa o caminho pela internet; **5 tentativas**, para não avisar piscadas da internet) |
 
 3. **Status Pages > New Status Page**: nome `Servidor`, slug **`servidor`** > adicione todos os monitores > Save.
    A Homepage lê essa página.
