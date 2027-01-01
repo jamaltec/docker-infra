@@ -94,7 +94,7 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | Bazarr | 6767 | `http://bazarr:6767` | Legendas em PT-BR para filmes, séries e animes | `volumes/bazarr` |
 | qBittorrent | 8080 (6881 tcp/udp) | `http://qbittorrent:8080` | Downloads, sem VPN por enquanto | `volumes/qbittorrent` |
 | Homepage | 3000 | | Painel v3 em 6 abas (Inicial, Pendências, Mídia, Serviços, Hardware, Resumidos), em `config-v3`; **deploy pendente**. Painel anterior (v2) guardado em `config` | config neste repositório |
-| Coletor do painel | (nenhuma) | `http://coletor:8000` | Mede processador, memória, temperatura, discos e pastas para a aba Inicial; só leitura; stack do Homepage | `volumes/homepage/coletor` |
+| Coletor do painel | (nenhuma) | `http://coletor:8000` | Mede processador, memória, temperatura, discos e pastas para a aba Inicial e guarda o recorde de dias online; só leitura no servidor; stack do Homepage | `volumes/homepage/coletor` |
 | Uptime Kuma | 3001 | `http://uptime-kuma:3001` | Testa os serviços e avisa no Telegram; página de status `servidor` | `volumes/uptime-kuma` |
 | Scrutiny | (nenhuma; só pelo nome) | `http://scrutiny:8080` | Saúde (SMART) dos discos; aviso no Telegram | `volumes/scrutiny` |
 | Glances | 61208 (rede do host) | | Números do sistema para a Homepage (CPU, memória, temperatura, rede, discos) | nenhum |

@@ -66,6 +66,7 @@ services:
     environment:
       TZ: America/Sao_Paulo
       DISCOS: disco1 disco2 disco4 disco5 # pastas em /mnt que aparecem no painel
+      RECORDE_DIAS: ${RECORDE_DIAS:-0} # recorde antigo de dias online, se houver um maior que o medido
     volumes:
       - type: bind
         source: /srv/docker/docker-infra/stacks/compose/homepage/coletor
@@ -73,7 +74,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
-      - /srv/docker/volumes/homepage/coletor:/dados # histórico dos gráficos
+      - /srv/docker/volumes/homepage/coletor:/dados # histórico dos gráficos e recorde de dias online
       ## Só leitura (rslave: segue discos que montam depois)
       - /mnt:/mnt:ro,rslave
       - /srv/midia:/srv/midia:ro,rslave
