@@ -100,7 +100,7 @@ void main(){vec2 q=vec2(gl_FragCoord.x,T.y-gl_FragCoord.y),r=T;float b=0.,v;
 (() => {
   const FRASE = PAINEL.frase;
   const A_CADA = 30000;           // milissegundos entre uma leitura e outra
-    let base = null, el = null, fita = null;
+    let base = null, recorde = null, el = null, fita = null;
   // aproveita os enderecos que o proprio painel ja usa
   const achar = (re, chave) => {
     const e = performance.getEntriesByType("resource").map(x => x.name).filter(x => re.test(x)).pop();
@@ -118,7 +118,13 @@ void main(){vec2 q=vec2(gl_FragCoord.x,T.y-gl_FragCoord.y),r=T;float b=0.,v;
     // so corrige o cronometro se a diferenca passar de 3 segundos, para ele nao dar pulos
     if (s !== null && (!base || Math.abs(base.s + (agora - base.t) / 1000 - s) > 3)) base = { s, t: agora };
   }
-  const HTML = `<p>Estamos operando há</p><div class="cr" role="img" hidden>${[["d", "DIAS"], ["h", "HR"], ["m", "MIN"], ["s", "SEG"]].map(([k, t]) => `<div class="g" data-k="${k}"><span class="v"><i></i><b></b></span><small>${t}</small></div>`).join('<div class="dp"></div>')}</div>`;
+  // recorde de tempo ligado, guardado pelo coletor; sem leitura, a frase nao aparece
+  const [grupo, servico] = PAINEL.fontes.agora;
+  async function lerRecorde() {
+    const a = await ler(`/api/services/proxy?${new URLSearchParams({ group: grupo, service: servico, index: 0 })}`);
+    if (a && a.recorde > 0) recorde = a.recorde;
+  }
+  const HTML = `<p>Estamos operando há</p><div class="cr" role="img" hidden>${[["d", "DIAS"], ["h", "HR"], ["m", "MIN"], ["s", "SEG"]].map(([k, t]) => `<div class="g" data-k="${k}"><span class="v"><i></i><b></b></span><small>${t}</small></div>`).join('<div class="dp"></div>')}</div><div id="recorde" role="img" hidden><p>Nosso recorde atual é de</p><div data-k="r"><span class="v"><i></i><b></b></span><small></small></div></div>`;
   const parte = `<span>${FRASE}</span><i>✦</i>`.repeat(6);
   const FITA = `<div class="cap"></div><div class="jan"><div class="tr"><div>${parte}</div><div aria-hidden="true">${parte}</div></div></div>`;
   const poe = (k, t) => { const g = el.querySelector(`[data-k="${k}"]`), b = g.querySelector("b"); if (b.textContent === t) return; b.textContent = t; g.querySelector("i").textContent = "8".repeat(t.length); };
@@ -136,9 +142,16 @@ void main(){vec2 q=vec2(gl_FragCoord.x,T.y-gl_FragCoord.y),r=T;float b=0.,v;
     if (!monta() || !base) return;
     const ms = base.s * 1000 + Date.now() - base.t, s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
     poe("d", d2(d)); poe("h", d2(h)); poe("m", d2(m)); poe("s", d2(s % 60));
+    if (recorde) {
+      // se o tempo atual passar do recorde, os dois sobem juntos
+      const r = Math.floor(Math.max(recorde, s) / 86400), q = el.querySelector("#recorde"), u = r === 1 ? "DIA" : "DIAS";
+      poe("r", d2(r)); q.hidden = false;
+      const t = q.querySelector("small"); if (t.textContent !== u) t.textContent = u;
+      const f = `Nosso recorde atual é de ${r} ${u.toLowerCase()}`; if (q.getAttribute("aria-label") !== f) q.setAttribute("aria-label", f);
+    }
     if (minuto !== m) { minuto = m; const c = el.querySelector(".cr"); c.hidden = false; c.setAttribute("aria-label", `${d} dias, ${h} horas e ${m} minutos`); }
   }
-  atualizar(); setTimeout(atualizar, 2500); setInterval(atualizar, A_CADA); requestAnimationFrame(quadro);
+  atualizar(); setTimeout(atualizar, 2500); setInterval(atualizar, A_CADA); lerRecorde(); setInterval(lerRecorde, A_CADA * 4); requestAnimationFrame(quadro);
 })();
 /* Aba Inicial: um console so. Cada modulo leva para a aba onde esta o detalhe. */
 (() => {

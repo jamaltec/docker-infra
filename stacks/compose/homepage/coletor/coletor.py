@@ -1,7 +1,7 @@
 """Coletor do painel: mede o servidor e entrega os números para a Homepage (v3).
 
 Só lê. Não altera nada no servidor e não precisa de senha.
-  /agora.json      processador, memória, temperatura, último reset, discos e pastas
+  /agora.json      processador, memória, temperatura, último reset, recorde, discos e pastas
   /historico.json  uma linha por minuto das últimas 24 horas (gráficos da aba Inicial)
 
 O que não tiver leitura sai como null, e o painel mostra "sem dados".
@@ -21,13 +21,15 @@ POOL = os.environ.get("POOL", "/srv/midia")
 SCRUTINY = os.environ.get("SCRUTINY", "http://scrutiny:8080")
 MEDIR_PASTAS_A_CADA = 6 * 3600  # segundos
 MEDIR_DISCOS_A_CADA = 60
+RECORDE_DIAS = os.environ.get("RECORDE_DIAS", "0")  # recorde de antes do coletor existir; só vale se for maior
 AMOSTRA = 5  # segundos entre uma leitura e outra do processador
 # ===============================================================
 
 HISTORICO = "/dados/historico.json"
+RECORDE = "/dados/recorde.json"
 MINUTOS = 24 * 60
 
-agora = {"cpu": None, "temp": None, "mem": None, "ligado_em": None, "discos": None, "pool": None, "pastas": None}
+agora = {"cpu": None, "temp": None, "mem": None, "ligado_em": None, "recorde": None, "discos": None, "pool": None, "pastas": None}
 historico = deque(maxlen=MINUTOS)  # [horário, processador %, temperatura, memória %]
 saude = {}  # número (WWN) e letra do disco -> leitura do Scrutiny
 
@@ -71,6 +73,43 @@ def temperatura():
         except (OSError, ValueError):
             continue
     return None
+
+
+# ---------- recorde de tempo ligado ----------
+def ler_recorde():
+    """Devolve (recorde em segundos, pode gravar). Arquivo com defeito não é apagado."""
+    try:
+        minimo = int(float(RECORDE_DIAS) * 86400)
+    except (ValueError, OverflowError):
+        aviso("RECORDE_DIAS deve ser só um número:", RECORDE_DIAS)
+        minimo = 0
+    try:
+        return max(minimo, int(json.loads(ler(RECORDE))["segundos"])), True
+    except FileNotFoundError:
+        return minimo, True
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        aviso("recorde não pôde ser lido:", repr(e))
+        return minimo, False
+
+
+def medir_recorde():
+    """Maior tempo ligado sem reiniciar. Enquanto o atual for o maior, o recorde sobe junto."""
+    recorde, gravar = ler_recorde()
+    avisado = False
+    while True:
+        try:
+            ligado = int(float(ler("/proc/uptime").split()[0]))
+            recorde = max(recorde, ligado)
+            agora["recorde"] = recorde
+            if gravar and recorde == ligado:
+                with open(RECORDE + ".novo", "w") as f:
+                    json.dump({"segundos": recorde}, f)
+                os.replace(RECORDE + ".novo", RECORDE)
+        except (OSError, ValueError) as e:
+            if not avisado:
+                aviso("recorde:", repr(e))
+                avisado = True
+        time.sleep(60)
 
 
 def medir_sistema():
@@ -240,7 +279,7 @@ class Pagina(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     recuperar()
     # cada medição em sua linha: um disco travado não para o processador nem a memória
-    for tarefa in (medir_sistema, medir_discos, medir_pastas):
+    for tarefa in (medir_sistema, medir_recorde, medir_discos, medir_pastas):
         threading.Thread(target=tarefa, daemon=True).start()
     aviso("coletor no ar")
     ThreadingHTTPServer(("", 8000), Pagina).serve_forever()

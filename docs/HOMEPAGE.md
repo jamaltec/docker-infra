@@ -63,6 +63,13 @@ Tudo em `stacks/compose/homepage/`. Depois de mudar: `git pull` no servidor e Ct
 | Downloads e peers | qBittorrent |
 | Pendências | issues abertas em `jamaltec/docker-infra` |
 | "Estamos operando há" e anéis do topo | Glances |
+| "Nosso recorde atual é de" | `homepage-coletor`, guardado em `/srv/docker/volumes/homepage/coletor/recorde.json` |
+
+### Recorde de dias online
+
+É o maior tempo que o servidor ficou ligado sem reiniciar. Começa pelo tempo ligado atual e sobe sozinho.
+Para informar um recorde mais antigo e maior: no Komodo, stack **homepage** > **Environment**, escreva
+`RECORDE_DIAS=42` (só o número de dias) e faça o **Deploy**. Deixe a linha lá: ela só vale enquanto for maior que o medido.
 
 ---
 
