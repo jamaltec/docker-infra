@@ -18,7 +18,15 @@ services:
     pid: host # vê os processos do servidor, não só os do container
     environment:
       TZ: America/Sao_Paulo
-      GLANCES_OPT: -w --disable-webui # só a API, sem a tela web
+      GLANCES_OPT: -w --disable-webui -C /tmp/glances.conf # só a API, sem a tela web
+    ## O Glances ignora o pool (mergerfs) se ninguém autorizar. Ao ligar, ele copia a configuração
+    ## que vem na imagem, acrescenta "allow=mergerfs" na parte dos discos e usa essa cópia.
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        sed '/^\[fs\]/a allow=mergerfs' /etc/glances/glances.conf > /tmp/glances.conf &&
+        exec /venv/bin/python$${PYTHON_VERSION} -m glances $${GLANCES_OPT}
     volumes:
       - /etc/os-release:/etc/os-release:ro
       ## Discos, só leitura, no mesmo caminho do servidor (rslave: segue montagens que voltam depois)

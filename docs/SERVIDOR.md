@@ -97,7 +97,7 @@ Todos na rede Docker externa `media` (criada com `docker network create media`),
 | Coletor do painel | (nenhuma) | `http://coletor:8000` | Mede processador, memória, temperatura, discos e pastas para a aba Inicial e guarda o recorde de dias online; só leitura no servidor; stack do Homepage | `volumes/homepage/coletor` |
 | Uptime Kuma | 3001 | `http://uptime-kuma:3001` | Testa os serviços e avisa no Telegram; página de status `servidor` | `volumes/uptime-kuma` |
 | Scrutiny | (nenhuma; só pelo nome) | `http://scrutiny:8080` | Saúde (SMART) dos discos; aviso no Telegram | `volumes/scrutiny` |
-| Glances | 61208 (rede do host) | | Números do sistema para a Homepage (CPU, memória, temperatura, rede, discos) | nenhum |
+| Glances | 61208 (rede do host) | | Números do sistema para a Homepage (CPU, memória, temperatura, rede, discos e o pool, liberado com `allow=mergerfs`) | nenhum |
 | Komodo | 9120 | | Deploy das stacks | `volumes/komodo` |
 | MaraToma | 8765 | | Diário de animes (imagem feita do GitHub `jamaltec/MaraToma`) | `volumes/maratoma/data` |
 | Traefik (local) | 80 e 443 | | Nomes internos com HTTPS (`https://<nome>.jamaltec.com`), certificado coringa via Cloudflare DNS-01 | `volumes/traefik/acme.json` |
@@ -180,6 +180,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 28/12/2026 | Planejado: painel v3 (identidade Jamal Server, 6 abas, números reais pelo coletor); painel v2 guardado para voltar com `PAINEL=config` |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
 | 01/01/2027 | Avisos do Telegram em português: modelo no Uptime Kuma (Jellyfin público com 5 tentativas) e `avisar.pl` no Scrutiny, que só avisa quando os números mudam |
+| 01/01/2027 | Glances passa a ler o pool `/srv/midia` (`allow=mergerfs`): preenche o cartão "Pool de mídia" do painel; **deploy pendente** |
 
 ## Onde está o resto
 

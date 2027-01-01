@@ -173,6 +173,8 @@ Conferir: `https://painel.jamaltec.com/#completo` no PC. Card com erro = chave e
 - Card da barra do topo com erro: veja se a stack **glances** está rodando (`http://192.168.0.45:61208/api/4/cpu` deve responder).
 - Temperatura vazia: o nome do sensor pode ser outro. Abra `http://192.168.0.45:61208/api/4/sensors`, ache o da CPU
   e troque `Package id 0` em `homepage/config/services.yaml`.
+- Cartão **Pool de mídia** só com "-": abra `http://192.168.0.45:61208/api/4/fs` e procure `/srv/midia`. Se não estiver lá,
+  veja se o pool está montado (`df -h /srv/midia`) e se o `compose.yaml` do **glances** tem `allow=mergerfs`.
 - Telinha cortando embaixo: dá para tirar um card do grupo **Agora** ou mover um aviso para a aba Completo.
 - "sem dados" na aba Inicial: veja `docker logs homepage-coletor`. No bloco do qBittorrent, confira usuário e senha em `homepage.env`.
 - Cartão **Rede** vazio na aba Hardware: a placa de rede pode ter outro nome. Rode `ip -br link` e troque `eno1` em `services.yaml`.
