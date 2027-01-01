@@ -229,16 +229,29 @@ def medir_discos():
 
 
 # ---------- tamanho das pastas ----------
+def raizes():
+    """Onde medir: os discos do pool, um a um. No pool (mergerfs), o mesmo arquivo em duas
+    pastas pode aparecer com números diferentes e seria somado duas vezes; no disco, não."""
+    r = []
+    for d in DISCOS:
+        try:
+            if montado("/mnt/" + d):
+                r.append("/mnt/" + d)
+        except OSError as e:
+            aviso(d + ":", e)
+    return r or [POOL]
+
+
 def medir_pastas():
     while True:
         try:
             if montado(POOL):
                 # "downloads" por último: o que já está na biblioteca é o mesmo arquivo (hardlink) e não soma de novo
                 nomes = sorted((e.name for e in os.scandir(POOL) if e.is_dir(follow_symlinks=False) and not e.name.startswith((".", "lost+found"))), key=lambda n: (n == "downloads", n))
-                vistos, saida = set(), []
+                onde, vistos, saida = raizes(), set(), []
                 for nome in nomes:
                     soma = repetido = 0
-                    for raiz, _, arquivos in os.walk(os.path.join(POOL, nome)):
+                    for raiz, _, arquivos in (x for o in onde for x in os.walk(os.path.join(o, nome))):
                         for a in arquivos:
                             try:
                                 s = os.lstat(os.path.join(raiz, a))
@@ -253,7 +266,7 @@ def medir_pastas():
                             soma += tamanho
                     saida.append({"nome": nome, "bytes": soma, "repetido": repetido})
                 agora["pastas"] = saida
-                aviso("pastas medidas:", len(saida))
+                aviso("pastas medidas:", ", ".join(f"{p['nome']} {p['bytes'] / 1e9:.0f} GB" + (f" (mais {p['repetido'] / 1e9:.0f} GB repetidos)" if p["repetido"] >= 1e9 else "") for p in saida))
             else:
                 agora["pastas"] = None
                 aviso("pool não está montado")
