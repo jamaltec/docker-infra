@@ -179,6 +179,7 @@ Quem trabalha nos arquivos de mídia roda como UID/GID 1000.
 | 14/12/2026 | Planejado: Homepage em abas; stacks Uptime Kuma, Scrutiny e Glances; avisos no Telegram; nomes internos fora de casa pelo Tailscale |
 | 28/12/2026 | Planejado: painel v3 (identidade Jamal Server, 6 abas, números reais pelo coletor); painel v2 guardado para voltar com `PAINEL=config` |
 | 13/12/2026 | Traefik local com nomes internos `<nome>.jamaltec.com` e HTTPS; Radarr, Sonarr, Prowlarr e qBittorrent saem da internet; traefik-kop passa a ler só `kop.public.*` |
+| 01/01/2027 | Avisos do Telegram em português: modelo no Uptime Kuma (Jellyfin público com 5 tentativas) e `avisar.pl` no Scrutiny, que só avisa quando os números mudam |
 
 ## Onde está o resto
 

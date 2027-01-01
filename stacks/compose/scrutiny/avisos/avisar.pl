@@ -36,7 +36,42 @@ my $device = $ENV{SCRUTINY_DEVICE_NAME}   || '';
 # Se a consulta falhar, o aviso sai do mesmo jeito, só que sem os números.
 my ($disco, $atual, $antes) = eval { consultar() };
 my $nome = nome_do_disco($disco);
+
+# Só avisa quando os números mudam. O repeat_notifications do Scrutiny tem que ficar LIGADO:
+# desligado, ele compara um valor que é sempre 0 em quase todos os itens e nunca mais avisa.
+# AVISO_SO_GRAVAR=1 guarda os números atuais sem enviar.
+my $estado = ($ENV{AVISO_ESTADO} || '/opt/scrutiny/config/avisar-estado') . '-' . ($serie =~ s/[^\w-]/_/gr);
+my $numeros = $atual ? numeros() : '';
+unless ($ENV{AVISO_SO_MOSTRAR}) {
+    if ($ENV{AVISO_SO_GRAVAR}) { guardar() if $numeros; exit 0 }
+    exit 0 if $numeros && $numeros eq guardado();
+}
 enviar(montar());
+guardar() if $numeros && !$ENV{AVISO_SO_MOSTRAR};    # só depois de enviar: se falhar, tenta na próxima
+
+# Itens reprovados que interessam. O 195 fica fora: nos Seagate ele muda todo dia e não indica defeito.
+sub reprovados {
+    my $attrs = $atual ? $atual->{attrs} : {};
+    return grep { $_ != 195 && (($attrs->{$_}{status} || 0) & 5) } sort { $a <=> $b } grep { /^\d+$/ } keys %$attrs;
+}
+
+sub numeros {
+    return join ' ', $tipo, map { $PROBLEMAS{$_} ? "$_=" . valor($_, $atual->{attrs}{$_}) : $_ } reprovados();
+}
+
+sub guardado {
+    open my $f, '<', $estado or return '';
+    my $l = <$f>;
+    close $f;
+    chomp $l if defined $l;
+    return defined $l ? $l : '';
+}
+
+sub guardar {
+    open my $f, '>', $estado or die "não consegui gravar $estado: $!\n";
+    print $f "$numeros\n";
+    close $f or die "não consegui gravar $estado: $!\n";
+}
 
 sub montar {
     return "✅ <b>Aviso de teste dos discos</b>\nSe você leu isto, está funcionando."
@@ -50,8 +85,7 @@ sub montar {
 
     my (@linhas, %tipos);
     my $attrs = $atual ? $atual->{attrs} : {};
-    for my $id (sort { $a <=> $b } grep { /^\d+$/ } keys %$attrs) {
-        next unless ($attrs->{$id}{status} || 0) & 5;    # 1 = reprovado pelo disco, 4 = pelo Scrutiny
+    for my $id (reprovados()) {    # status 1 = reprovado pelo disco, 4 = pelo Scrutiny
         my ($texto, $classe) = @{ $PROBLEMAS{$id} || ["problema no item SMART $id", 'outro'] };
         $tipos{$classe} = 1;
         my $agora = valor($id, $attrs->{$id});

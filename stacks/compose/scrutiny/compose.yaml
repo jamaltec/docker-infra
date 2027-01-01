@@ -13,7 +13,8 @@
 ##   /srv/docker/env_files/scrutiny.env com as linhas (aviso no Telegram):
 ##     SCRUTINY_NOTIFY_URLS=script:///opt/scrutiny/config/avisar.pl
 ##     AVISO_TELEGRAM=telegram://TOKEN-DO-BOT@telegram?chats=SEU-CHAT-ID
-## Na tela do Scrutiny (Settings), "Repeat Notifications" desligado: só avisa quando o número muda.
+## Na tela do Scrutiny (Settings), deixe "Repeat Notifications" LIGADO: quem corta a repetição é o
+## avisar.pl. Desligado, esta versão do Scrutiny não avisa nem quando o disco piora.
 ##
 ## Por que "privileged": as letras dos discos (sda, sdb...) mudam entre boots e o HD
 ## externo USB nem sempre está ligado. Listar os discos um por um faria o container
